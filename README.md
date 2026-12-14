@@ -1,10 +1,11 @@
 # MBTI 十六人格 · 深度测试
 
-一个纯静态页面项目：主页面为 `mijian_mbti.html`，所需图片均放在同一目录下，通过相对路径引用。
+一个纯静态页面项目：主页面为 `index.html`，所需图片均放在同一目录下，通过相对路径引用。
 
 ## 项目结构
 
-- `mijian_mbti.html` — 页面入口
+- `index.html` — 页面入口
+- `mijian_mbti.html` — 旧链接跳转页（自动跳到 index.html）
 - `logo.png` — 站点 Logo
 - `q_*.png` — 题目 / 人格展示图片
 - `k_*.png` — 人格卡片图片
@@ -12,7 +13,7 @@
 
 ## 本地预览
 
-直接用浏览器打开 `mijian_mbti.html` 即可。
+直接用浏览器打开 `index.html` 即可。
 
 ## 推送到 GitHub
 
@@ -24,9 +25,8 @@
    git push -u origin main
    ```
 
-3. 如需开启 GitHub Pages：Settings → Pages → Source 选择 `main` 分支。
-   访问地址格式为 `https://<用户名>.github.io/<仓库名>/mijian_mbti.html`。
-   若把 HTML 重命名为 `index.html`，则可直接访问 `https://<用户名>.github.io/<仓库名>/`。
+3. GitHub Pages 已开启：Settings → Pages → Source 选择 `main` 分支。
+   分享地址为 `https://<用户名>.github.io/<仓库名>/`。
 
 ## 说明
 
