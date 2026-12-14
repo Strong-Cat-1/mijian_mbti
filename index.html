@@ -1,0 +1,2390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>MBTI 十六人格 · 深度测试</title>
+  <style>
+    /* ========== 全局重置与设计令牌 ========== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #f8f7fc;
+      --surface: #ffffff;
+      --surface-soft: #f2f0f9;
+      --surface-tint: #f7f5ff;
+      --primary: #6c5ce7;
+      --primary-light: #a29bfe;
+      --primary-dark: #4a3f9e;
+      --primary-glow: rgba(108, 92, 231, 0.15);
+      --accent: #fd79a8;
+      --teal: #00b894;
+      --text: #1b1a2e;
+      --text-secondary: #5d5a72;
+      --text-muted: #9490a8;
+      --border: #e6e2f0;
+      --border-light: #efecf7;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.03);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 20px 56px rgba(108, 92, 231, 0.12);
+      --shadow-glow: 0 0 0 1px rgba(108, 92, 231, 0.06), 0 12px 36px rgba(108, 92, 231, 0.1);
+      --radius-xs: 8px;
+      --radius-sm: 14px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --radius-xl: 36px;
+      --radius-full: 999px;
+      --transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      background-image:
+        radial-gradient(ellipse at 10% 0%, rgba(108, 92, 231, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 100%, rgba(253, 121, 168, 0.04) 0%, transparent 50%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 0 16px 100px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ========== 容器 ========== */
+    .app {
+      max-width: 680px;
+      margin: 0 auto;
+      padding-top: 20px;
+      position: relative;
+    }
+
+    /* ========== 新增：首页顶部导航 ========== */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      margin-bottom: 10px;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .nav-left img {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-xs);
+      object-fit: contain;
+    }
+
+    .nav-btn-records {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition);
+    }
+
+    .nav-btn-records:active {
+      background: var(--surface-soft);
+    }
+
+    /* ========== 首页 ========== */
+    .hero {
+      text-align: center;
+      padding: 20px 12px 20px;
+      position: relative;
+    }
+
+    .hero .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, rgba(108, 92, 231, 0.08), rgba(253, 121, 168, 0.06));
+      border: 1px solid rgba(108, 92, 231, 0.12);
+      font-size: 0.72rem;
+      font-weight: 650;
+      color: var(--primary-dark);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .hero .badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+
+    .hero h1 {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 50%, var(--accent) 120%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .hero .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      max-width: 420px;
+      margin: 0 auto;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    .hero .tip-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 版本选择卡片 */
+    .version-grid {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+      margin: 24px 0 18px;
+      overflow-x: auto;
+      padding: 4px 2px 12px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .version-grid::-webkit-scrollbar { display: none; }
+
+    .version-card {
+      flex: 1 0 100px;
+      min-width: 100px;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 16px 10px;
+      box-shadow: var(--shadow-sm);
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      position: relative;
+      user-select: none;
+    }
+
+    .version-card.selected {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-glow);
+      background: linear-gradient(180deg, #ffffff 0%, var(--surface-tint) 100%);
+    }
+
+    .version-card .icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-xs);
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 2px;
+    }
+
+    .version-card.selected .icon-wrap {
+      background: var(--primary-glow);
+    }
+
+    .version-card .name {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .version-card .desc {
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .version-card .check-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: var(--transition);
+    }
+
+    .version-card.selected .check-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .btn-start {
+      width: 100%;
+      padding: 18px;
+      border: none;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--primary), #7d6ff0);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 650;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(108, 92, 231, 0.3);
+      transition: all var(--transition);
+      margin-bottom: 16px;
+    }
+
+    .btn-start:disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    /* ========== 测试页 ========== */
+    .progress-wrap {
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--border-light);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-light), var(--primary));
+      border-radius: var(--radius-full);
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+    }
+
+    .question-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 20px;
+      animation: fadeUp 0.35s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .question-index {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 560;
+      line-height: 1.55;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+
+    .option-descriptions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 28px;
+      padding: 0 4px;
+    }
+
+    .option-desc-row {
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    .option-desc-row .label {
+      font-weight: 700;
+      margin-right: 6px;
+    }
+
+    .option-desc-row .label-a { color: var(--primary); }
+    .option-desc-row .label-b { color: #00b894; }
+
+    .scale-area {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 0 4px;
+    }
+
+    .scale-dots-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+    }
+
+    .scale-dot {
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .scale-dot.a-side { border-color: var(--primary-light); }
+    .scale-dot.a-side.selected { background: var(--primary); border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-glow); }
+    .scale-dot.b-side { border-color: #81ecec; }
+    .scale-dot.b-side.selected { background: #00b894; border-color: #00b894; box-shadow: 0 0 0 4px rgba(0, 184, 148, 0.15); }
+
+    .scale-dot.a-side:nth-child(1) { width: 34px; height: 34px; border-width: 3px; }
+    .scale-dot.a-side:nth-child(2) { width: 28px; height: 28px; border-width: 2.5px; }
+    .scale-dot.a-side:nth-child(3) { width: 22px; height: 22px; border-width: 2px; }
+    .scale-dot.b-side:nth-child(4) { width: 22px; height: 22px; border-width: 2px; }
+    .scale-dot.b-side:nth-child(5) { width: 28px; height: 28px; border-width: 2.5px; }
+    .scale-dot.b-side:nth-child(6) { width: 34px; height: 34px; border-width: 3px; }
+
+    .scale-labels {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 4px;
+      margin-top: 2px;
+    }
+
+    .scale-labels .label-a, .scale-labels .label-b {
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .scale-labels .label-a { color: var(--primary); }
+    .scale-labels .label-b { color: #00b894; }
+
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .btn-nav {
+      flex: 1;
+      padding: 16px;
+      border: none;
+      border-radius: var(--radius-full);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-prev { background: var(--surface); color: var(--text-secondary); box-shadow: var(--shadow-sm); }
+    .btn-next { background: linear-gradient(135deg, var(--primary), #7d6ff0); color: #fff; box-shadow: 0 6px 20px rgba(108, 92, 231, 0.3); flex: 2; }
+    .btn-next:disabled { opacity: 0.45; pointer-events: none; }
+
+    /* ========== 报告页 ========== */
+    .report-section {
+      animation: fadeUp 0.45s ease;
+    }
+
+    .report-hero-card {
+      background: linear-gradient(180deg, #f4f0ff 0%, #ffffff 100%);
+      border-radius: var(--radius-lg);
+      padding: 28px 22px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .report-hero-card .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      letter-spacing: 0.05em;
+    }
+
+    .report-hero-card .character-illustration {
+      width: 120px;
+      height: 144px;
+      margin: 0 auto 12px;
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      display: block;
+    }
+
+    .report-hero-card .character-illustration img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .report-hero-card .result-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .report-hero-card .type-title {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #5b4cc2;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .report-hero-card .type-name {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .report-hero-card .rare {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .report-hero-card .tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 0;
+    }
+
+    .report-hero-card .tags span {
+      background: #eeeaff;
+      color: var(--primary-dark);
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .report-hero-card .overview-block {
+      text-align: left;
+    }
+
+    .report-hero-card .overview-block h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .report-hero-card .overview-block p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .report-hero-card .date-info {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      text-align: left;
+    }
+
+    /* 目录 */
+    .toc-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      border: 1px solid var(--border-light);
+    }
+
+    .toc-card .toc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .toc-card .toc-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .toc-card .toc-header span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .toc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: var(--radius-xs);
+      background: #f8f6fc;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .toc-item .num {
+      font-size: 0.75rem;
+      color: var(--primary);
+      margin-right: 6px;
+      font-weight: 700;
+    }
+
+    .toc-item .arrow {
+      color: var(--text-muted);
+    }
+
+    /* 维度得分卡片 */
+    .dimension-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      border: 1px solid var(--border-light);
+    }
+
+    .dimension-card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .dimension-row {
+      margin-bottom: 18px;
+    }
+
+    .dimension-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .dimension-label .pct {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eeeaff;
+      padding: 2px 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .dimension-bar {
+      height: 10px;
+      background: var(--border-light);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .fill-left { background: linear-gradient(90deg, var(--primary), var(--primary-light)); height: 100%; }
+    .fill-right { background: linear-gradient(90deg, #ffb347, #ff8c42); height: 100%; }
+
+    /* 详细内容卡片 */
+    .detail-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: 24px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+      border: 1px solid var(--border-light);
+    }
+
+    .detail-card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary-dark);
+    }
+
+    .detail-card h2 .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    /* 内部小节 */
+    .sub-block {
+      background: var(--surface-soft);
+      border-radius: var(--radius-xs);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .sub-block:last-child { margin-bottom: 0; }
+
+    .sub-block h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .sub-block p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* 底部固定按钮 */
+    .fixed-bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 16px 20px 32px;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .fixed-bottom-bar button {
+      flex: 1;
+      max-width: 310px;
+      padding: 16px;
+      border-radius: var(--radius-full);
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .btn-generate-card {
+      border: none;
+      background: #6c5ce7;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(108, 92, 231, 0.4);
+    }
+
+    .btn-retest {
+      border: 2px solid #6c5ce7;
+      background: #ffffff;
+      color: #6c5ce7;
+    }
+    
+    .btn-retest:active {
+      background: #f4f0ff;
+    }
+
+    /* ========== 人格卡模态框 ========== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 380px;
+      padding: 24px;
+      position: relative;
+      transform: translateY(20px);
+      transition: transform 0.3s ease;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+    .modal-overlay.active .modal-content {
+      transform: translateY(0);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 28px;
+      height: 28px;
+      background: #f0edf8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border: none;
+      z-index: 10;
+    }
+
+    .modal-title {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .personality-card-design {
+      background: #ffffff;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #eeeaff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .personality-card-design img {
+      width: 100%;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      -webkit-touch-callout: default;
+      user-select: auto;
+    }
+
+    .save-tip {
+      display: none;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 768px) {
+      .save-tip { display: block; }
+    }
+
+    .modal-save-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: var(--radius-full);
+      background: #6c5ce7;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-top: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(108, 92, 231, 0.3);
+    }
+
+    /* ========== 新增：测试记录页 ========== */
+    .records-page {
+      padding: 20px 16px 40px;
+      max-width: 680px;
+      margin: 0 auto;
+      animation: fadeUp 0.45s ease;
+    }
+
+    .records-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .records-header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #2b2b2b;
+      margin: 8px 0 4px;
+    }
+
+    .records-header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .records-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .record-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .record-card:hover {
+      border-color: var(--primary-light);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .record-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .record-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .record-date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .record-result {
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .record-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .records-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .btn-back-home {
+      padding: 10px 20px;
+      border-radius: var(--radius-full);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-clear-records {
+      color: #e74c3c;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* ========== 隐藏控制 ========== */
+    .hidden { display: none !important; }
+    .page { transition: opacity 0.3s ease; }
+
+    /* 适配小屏 */
+    @media (max-width: 380px) {
+      .report-hero-card .type-title { font-size: 2rem; }
+      .report-hero-card .character-illustration { width: 100px; height: 120px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- 首页 -->
+    <div id="page-home" class="page">
+      
+      <!-- 新增：顶部导航 -->
+      <div class="top-nav">
+        <div class="nav-left">
+          <img src="logo.png" alt="logo">
+          <span>觅见@mbti实验室</span>
+        </div>
+        <button class="nav-btn-records" id="btnGoRecords">查看测试记录</button>
+      </div>
+
+      <div class="hero">
+        <div class="badge"><span class="dot"></span> 这是一次轻松的自我探索</div>
+        <h1>MBTI 十六人格测试</h1>
+        <p class="subtitle">每题给出不同程度的选项，选最像你的那个<br>若不知道选什么，跟随你的直觉就好</p>
+        <div class="tip-box">
+          <span class="icon">✨</span> 准备好了，开始吧！
+        </div>
+      </div>
+
+      <div class="version-grid" id="versionSelect">
+        <div class="version-card" data-version="quick" role="button" tabindex="0">
+          <div class="check-badge">✓</div>
+          <div class="icon-wrap">⚡</div>
+          <div class="name">速测版</div>
+          <div class="desc">48题 · 约5分钟</div>
+        </div>
+        <div class="version-card" data-version="standard" role="button" tabindex="0">
+          <div class="check-badge">✓</div>
+          <div class="icon-wrap">📋</div>
+          <div class="name">专业版</div>
+          <div class="desc">93题 · 约10分钟</div>
+        </div>
+        <div class="version-card" data-version="deep" role="button" tabindex="0">
+          <div class="check-badge">✓</div>
+          <div class="icon-wrap">🔬</div>
+          <div class="name">深度版</div>
+          <div class="desc">200题 · 约20分钟</div>
+        </div>
+      </div>
+
+      <button class="btn-start" id="btnStart" disabled>请选择一个版本开始</button>
+      <p style="text-align:center;font-size:0.75rem;color:var(--text-muted);padding:0 16px;">本测试为自评工具，结果供自我探索参考</p>
+    </div>
+
+    <!-- 测试页 -->
+    <div id="page-quiz" class="page hidden">
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="progressVersion">速测版</span>
+          <span id="progressCount">1 / 48</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="question-card" id="questionCard">
+        <div class="question-index" id="questionIndex">第 1 题</div>
+        <div class="question-text" id="questionText"></div>
+        
+        <div class="option-descriptions" id="optionDescriptions"></div>
+
+        <div class="scale-area" id="scaleArea">
+          <div class="scale-dots-row" id="scaleDotsRow"></div>
+          <div class="scale-labels">
+            <span class="label-a">A</span>
+            <span class="label-b">B</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-buttons">
+        <button class="btn-nav btn-prev" id="btnPrev">上一题</button>
+        <button class="btn-nav btn-next" id="btnNext">下一题</button>
+      </div>
+    </div>
+
+    <!-- 报告页 -->
+    <div id="page-report" class="page hidden">
+      <div class="report-section" id="reportContent"></div>
+    </div>
+
+    <!-- 新增：测试记录页 -->
+    <div id="page-records" class="page hidden">
+      <div class="records-page">
+        <div class="records-header">
+          <p>我的成长轨迹</p>
+          <h1>测试记录</h1>
+          <p>每一次探索，都是更了解自己的一步。</p>
+        </div>
+        
+        <div class="records-list" id="recordsList">
+          <!-- 记录列表由 JS 动态渲染 -->
+        </div>
+
+        <div class="records-footer">
+          <button class="btn-back-home" id="btnBackHome">← 返回首页</button>
+          <button class="btn-clear-records" id="btnClearRecords">清空所有记录</button>
+        </div>
+        
+        <p style="text-align:center;font-size:0.75rem;color:var(--text-muted);margin-top:24px;">记录仅储存在当前浏览器中。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 固定底部按钮 -->
+  <div class="fixed-bottom-bar hidden" id="fixedBottomBar">
+    <button class="btn-retest" id="btnRetest">重新测试</button>
+    <button class="btn-generate-card" id="btnFixedGenerate">生成人格卡</button>
+  </div>
+
+  <!-- 人格卡模态框 -->
+  <div class="modal-overlay" id="cardModal">
+    <div class="modal-content">
+      <button class="modal-close" id="btnCloseModal">×</button>
+      <h2 class="modal-title">你的人格卡</h2>
+      
+      <!-- 卡片设计区 -->
+      <div class="personality-card-design" id="cardDesignArea">
+        <img id="cardImage" src="" alt="人格卡片图片">
+      </div>
+      <div class="save-tip" id="saveTip">手机端可长按上方图片保存到相册</div>
+
+      <!-- 保存按钮 -->
+      <button class="modal-save-btn" id="btnSaveCard">保存人格卡</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      // ==================== 题库定义 ====================
+      const QUICK_QUESTIONS = [
+        { q: "忙碌一周后，你最想要的恢复方式是：", options: [{ text: "约朋友出去，热闹一下", dim: "E" }, { text: "独自待着，安静充电", dim: "I" }] },
+        { q: "在聚会上，你通常是：", options: [{ text: "主动和多人交谈，越聊越有精神", dim: "E" }, { text: "和少数熟人待在一起，或提早离开", dim: "I" }] },
+        { q: "遇到问题时，你倾向于：", options: [{ text: "说出来，边讨论边理清思路", dim: "E" }, { text: "先自己想清楚，再决定要不要说", dim: "I" }] },
+        { q: "别人对你的常见印象是：", options: [{ text: "开朗、健谈、容易接近", dim: "E" }, { text: "安静、沉稳、需要时间熟络", dim: "I" }] },
+        { q: "你更喜欢的工作方式是：", options: [{ text: "在团队中协作，随时交流", dim: "E" }, { text: "有独立空间，可以长时间专注", dim: "I" }] },
+        { q: "接到一个陌生电话时，你的第一反应是：", options: [{ text: "自然接起，没什么负担", dim: "E" }, { text: "犹豫一下，希望对方发消息", dim: "I" }] },
+        { q: "周末更吸引你的是：", options: [{ text: "一场事先约好的社交活动", dim: "E" }, { text: "一段完全没有安排的独处时间", dim: "I" }] },
+        { q: "当你要表达重要想法时，你更习惯：", options: [{ text: "当面说，借助语气和表情", dim: "E" }, { text: "写下来，或提前打好腹稿", dim: "I" }] },
+        { q: "长时间社交后，你通常感到：", options: [{ text: "兴奋，还想继续", dim: "E" }, { text: "疲惫，需要独处充电", dim: "I" }] },
+        { q: "你更倾向于被认为：", options: [{ text: "热情外向的人", dim: "E" }, { text: "内敛深思的人", dim: "I" }] },
+        { q: "在新环境中，你通常：", options: [{ text: "很快融入，主动认识人", dim: "E" }, { text: "先观察，等别人来找你", dim: "I" }] },
+        { q: "你的思考过程更接近：", options: [{ text: "边说边想，说出来才清晰", dim: "E" }, { text: "想好了再说，不喜欢中途被打断", dim: "I" }] },
+        { q: "你更信任：", options: [{ text: "亲眼所见、亲身经历的事实", dim: "S" }, { text: "直觉和预感带来的方向感", dim: "N" }] },
+        { q: "学习新东西时，你更喜欢：", options: [{ text: "具体步骤、清晰示例和实操", dim: "S" }, { text: "先理解整体框架和背后的理念", dim: "N" }] },
+        { q: "别人说你更擅长：", options: [{ text: "注意细节，记住具体信息", dim: "S" }, { text: "看到大局，发现潜在可能", dim: "N" }] },
+        { q: "你更感兴趣的话题是：", options: [{ text: "实际发生的事、真实案例", dim: "S" }, { text: "未来的可能性、“如果……会怎样”", dim: "N" }] },
+        { q: "做事情时，你倾向于：", options: [{ text: "按照被验证过的方法来做", dim: "S" }, { text: "尝试新的方式，即使有风险", dim: "N" }] },
+        { q: "你更容易被哪种描述吸引：", options: [{ text: "“务实、可靠、脚踏实地”", dim: "S" }, { text: "“有想象力、富有创意、有远见”", dim: "N" }] },
+        { q: "读一本书时，你更享受：", options: [{ text: "情节具体、描写真实的内容", dim: "S" }, { text: "有隐喻、象征和深层含义的内容", dim: "N" }] },
+        { q: "面对一堆数据，你首先关注：", options: [{ text: "数字本身和具体趋势", dim: "S" }, { text: "数据背后可能说明的问题", dim: "N" }] },
+        { q: "你更常出现的情况是：", options: [{ text: "专注于手头的事，不太想别的", dim: "S" }, { text: "做着一件事，脑子里冒出其他想法", dim: "N" }] },
+        { q: "别人向你描述一件事，你更希望对方：", options: [{ text: "按时间顺序讲清楚发生了什么", dim: "S" }, { text: "直接说重点和结论", dim: "N" }] },
+        { q: "你更喜欢的老师或上司是：", options: [{ text: "条理清晰、讲解具体的", dim: "S" }, { text: "启发思考、留出想象空间的", dim: "N" }] },
+        { q: "你对自己的评价更接近：", options: [{ text: "现实主义者，关注当下", dim: "S" }, { text: "理想主义者，关注应然", dim: "N" }] },
+        { q: "做重要决定时，你更看重：", options: [{ text: "逻辑是否成立、利弊是否清晰", dim: "T" }, { text: "对相关人员的影响和感受", dim: "F" }] },
+        { q: "朋友向你倾诉烦恼时，你更容易：", options: [{ text: "分析问题，给出解决方案", dim: "T" }, { text: "先表达理解，让对方感到被支持", dim: "F" }] },
+        { q: "你更愿意被评价为：", options: [{ text: "公正、理性、有原则", dim: "T" }, { text: "温暖、体贴、善解人意", dim: "F" }] },
+        { q: "在争论中，你更在意：", options: [{ text: "谁的观点更站得住脚", dim: "T" }, { text: "争论是否伤害了彼此关系", dim: "F" }] },
+        { q: "看到一条社会新闻时，你首先反应是：", options: [{ text: "判断事实是否清楚、逻辑是否合理", dim: "T" }, { text: "关注当事人的处境和情感", dim: "F" }] },
+        { q: "你更难以忍受的是：", options: [{ text: "一个人不讲逻辑、感情用事", dim: "T" }, { text: "一个人冷漠无情、不顾他人感受", dim: "F" }] },
+        { q: "给他人反馈时，你倾向于：", options: [{ text: "直接指出问题，认为坦诚最重要", dim: "T" }, { text: "先肯定，再委婉提出改进点", dim: "F" }] },
+        { q: "你认为更好的领导者是：", options: [{ text: "决策果断、以结果为导向", dim: "T" }, { text: "关心团队、营造和谐氛围", dim: "F" }] },
+        { q: "面对规则，你的态度更接近：", options: [{ text: "规则应当一致适用，不应因情面变通", dim: "T" }, { text: "规则应视具体情况和人的需要灵活调整", dim: "F" }] },
+        { q: "你做选择时更常出现的情况是：", options: [{ text: "把利弊列清楚后做决定", dim: "T" }, { text: "听从内心感受和价值观", dim: "F" }] },
+        { q: "别人批评你时，你更容易：", options: [{ text: "先判断批评是否有道理", dim: "T" }, { text: "先感到不舒服，在意对方的态度", dim: "F" }] },
+        { q: "你更希望自己成为一个：", options: [{ text: "有判断力的人", dim: "T" }, { text: "有温度的人", dim: "F" }] },
+        { q: "出门旅行前，你通常：", options: [{ text: "提前订好行程、住宿和主要安排", dim: "J" }, { text: "大致定个方向，到了再说", dim: "P" }] },
+        { q: "面对截止日期，你倾向于：", options: [{ text: "提前完成，留出余量", dim: "J" }, { text: "临近时集中精力冲刺", dim: "P" }] },
+        { q: "你的工作桌面或房间通常：", options: [{ text: "物品有固定位置，比较整齐", dim: "J" }, { text: "看起来乱，但自己知道东西在哪", dim: "P" }] },
+        { q: "计划被打乱时，你：", options: [{ text: "感到烦躁，希望尽快恢复秩序", dim: "J" }, { text: "觉得没关系，随机应变就好", dim: "P" }] },
+        { q: "你更喜欢的一天是：", options: [{ text: "有清晰的待办清单，逐项完成", dim: "J" }, { text: "保持开放，根据当时状态决定", dim: "P" }] },
+        { q: "做决定时，你倾向于：", options: [{ text: "尽快确定，避免悬而未决", dim: "J" }, { text: "多看看、多等等，说不定有更好的", dim: "P" }] },
+        { q: "对于“说走就走的旅行”，你的态度是：", options: [{ text: "不太行，我需要至少基本规划", dim: "J" }, { text: "很向往，那才有意思", dim: "P" }] },
+        { q: "你更认同：", options: [{ text: "“先把事情做完，再放松”", dim: "J" }, { text: "“边做边玩，灵活安排”", dim: "P" }] },
+        { q: "面对多个选项时，你：", options: [{ text: "尽快筛选，做出选择", dim: "J" }, { text: "享受比较的过程，不急于决定", dim: "P" }] },
+        { q: "你的时间管理风格更接近：", options: [{ text: "习惯用日程表或清单", dim: "J" }, { text: "靠记忆和感觉来安排", dim: "P" }] },
+        { q: "项目进行中，你更喜欢：", options: [{ text: "按既定方案推进，减少变动", dim: "J" }, { text: "根据反馈随时调整方向", dim: "P" }] },
+        { q: "别人说你：", options: [{ text: "有计划、有条理、靠谱", dim: "J" }, { text: "灵活、随性、好相处", dim: "P" }] }
+      ];
+
+      const FULL_STANDARD = [...QUICK_QUESTIONS, ...QUICK_QUESTIONS.map((q, i) => ({ q: q.q + " (变体)", options: q.options }))];
+      const FULL_DEEP = [...FULL_STANDARD, ...FULL_STANDARD];
+
+      const VERSIONS = {
+        quick: { name: '速测版', questions: QUICK_QUESTIONS, count: 48 },
+        standard: { name: '专业版', questions: FULL_STANDARD, count: 93 },
+        deep: { name: '深度版', questions: FULL_DEEP, count: 200 }
+      };
+
+      // ==================== 本地记录工具 ====================
+      const RECORD_KEY = 'mbti_test_records';
+
+      function getRecords() {
+        try {
+          return JSON.parse(localStorage.getItem(RECORD_KEY)) || [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveRecord(record) {
+        const records = getRecords();
+        records.unshift(record); // 最新记录放最前面
+        localStorage.setItem(RECORD_KEY, JSON.stringify(records));
+      }
+
+      function clearRecords() {
+        localStorage.removeItem(RECORD_KEY);
+      }
+
+      // ==================== 十六人格数据仓库 ====================
+           // ==================== 十六人格数据仓库 ====================
+       // ==================== 十六人格数据仓库 ====================
+      const TYPE_DATA = {
+        INTJ: {
+          name: '建筑师', rarity: '2.1%', famous: '尼采、马斯克、希拉里', bestMatch: ['ENFP', 'ENTP'],
+          tagline: '长期视野 · 独立决断 · 系统执行',
+          tags: ['长期视野', '独立决断', '系统执行'],
+          overview: '落子无悔，这局都在意料当中。',
+          traits: '思维模式<br>你习惯先看“这件事长期会走向哪里”，再倒推现在该做什么。信息进来，你会自动过滤掉和长期判断无关的部分，只留下能拼进你那张地图的碎片。<br><br>行动方式<br>你不满足于“想明白”，你要“做成”。你会把抽象目标拆成可执行的步骤，然后推进。这是你和那些同样爱思考、但停在思考阶段的人最大的区别。<br><br>内在价值<br>你有一套不轻易示人的标准。你很少谈价值观，但遇到违背原则的事，你的抵抗方式是“不合作”，而不是争论。<br><br>你的短板<br>你对“当下”的感知偏弱：走在路上没注意换了招牌，伴侣换了发型三天才发现。这不是不在乎，是注意力带宽被长期思考占满了。',
+          strengths: '- 你能比周围人早数步看到趋势和风险<br>- 信息不完整时，你也敢做判断，不依赖别人点头<br>- 你能把抽象目标拆成可操作的步骤并持续推进<br>- 群体情绪和权威话术很难裹挟你',
+          blindspots: '- 别人情绪已经明显变化，你可能浑然不觉，被误解为冷血<br>- 理想图景太清晰，反而让你在“条件不够完美”时迟迟不启动<br>- 你容易觉得“别人做不如自己做”，授权困难<br>- 长期压抑当下感知后，可能以暴饮暴食、冲动消费等形式反弹',
+          pref: {
+            E_I: '内倾直觉（Ni）<br>你的认知姿态是收敛式的。面对大量信息，你自动过滤掉“与长期模式无关”的部分，只保留能拼进已有框架的碎片。这让你高效，但也容易在早期锁定一个解释框架，之后只吸纳支持它的信息。成熟的标志之一，是有意识地让行动去“证伪”而非“证实”你的判断。',
+            S_N: '外倾思考（Te）<br>你的思考有外部验证导向：一个想法好不好，不看它“感觉对不对”，而看它能不能产生可测量的结果。这让你在争论中显得强硬，因为你的论点通常已经过内部逻辑链检验。但它也让你容易忽略“人的因素”——一个方案逻辑上无懈可击，却可能因为触动某些人的利益或情绪而失败，这是你需要终生学习的课题。',
+            T_F: '内倾情感（Fi）<br>了解你真正在意什么，不要听你说，看你拒绝做什么。',
+            J_P: '外倾感觉（Se）<br>发展它不是要你变成感官享乐者，而是学会定期用身体把大脑拉回地面——这是防止长期思考陷入焦虑循环的最有效手段。'
+          },
+          career: {
+            position: '你的职业驱动力是“在复杂系统里实现长期改进”。你需要能运用战略思维、有相当自主权、周围人智力密度够的环境。需要高频情感劳动或严格照脚本执行的工作，会持续消耗你。',
+            environment: '- 允许深度独立工作，少开不必要的会<br>- 以能力和成果评价人，而非资历或关系<br>- 有一两个值得尊重的智力同伴<br>- 组织目标不和你内在价值冲突（冲突时你会默默退出，而不是吵）',
+            path: '- 早期：在技术或分析岗建立专业可信度，同时刻意练习“向非专家解释复杂概念”<br>- 中期：转向架构设计、战略规划或技术管理，核心挑战是从“自己做”到“通过别人完成”<br>- 长期：成为某个领域的系统设计者或独立顾问，拥有定义问题而不只是解决问题的权力',
+            caution: '- 头衔好听但没有决策权的岗位——你对“执行自己不同意的方案”耐受度极低<br>- 客户服务、一线销售、高频跨部门协调——社交能量消耗大<br>- 面试时观察团队是否“用会议代替决策”，这是你离职的常见触发点',
+            explore: '战略咨询、系统架构、数据科学/算法、投资分析、长期课题科研、产品战略、组织流程优化。'
+          },
+          love: {
+            advantage: '你不轻易开始，但一旦认定，忠诚度极高。你擅长帮伴侣看到更大的图景，在对方陷入情绪漩涡时提供结构化的视角。对同样重视独立空间的伴侣，你能给出“互不干扰但深度联结”的关系。',
+            caution: '- 你心里清楚“我在意你”，但几乎不说。伴侣可能长期不确定你到底怎么想<br>- 伴侣倾诉时，你的第一反应是分析原因、给方案，而不是说“我理解你的感受”。对方只需要情绪支持时，这会伤人<br>- 纪念日、仪式感、日常寒暄，你可能判定为“无信息量的活动”而忽略<br>- 你对伴侣的外形变化、环境氛围变化不敏感，对方可能感到“不被看见”'
+          },
+          growth: {
+            direction: '用外部可验证的成果检验你的长期判断，而不是在头脑里反复推演到确信。定期回到真实理世界——运动、手工、感官体验，防止长期思考陷入自我强化循环。刻意练习“先确认情绪，再处理问题”的顺序。即使觉得某些仪式没意义，也可以把它理解成“对伴侣有意义”而执行——这本身就是你能接受的成本收益计算。',
+            problems: '- 因“不解释决策逻辑”被视为独断，尽管你觉得自己已经想得很清楚<br>- 对能力不足的上级缺乏耐心，表现为消极配合或公开质疑，损害职业发展<br>- 长期忽视身体信号，压力期出现健康崩溃',
+            solutions: '把你的判断路径画出来，而不只给结论。你的洞见只有自己知道时价值为零；用数据、逻辑链、可验证的里程碑呈现出来，影响力会成倍放大。同时有意识地找一两个“能听懂你说话”的人，这是你心理健康的重要缓冲。',
+            leverage: '把你的判断路径画出来，而不只给结论。你的洞见只有自己知道时价值为零；用数据、逻辑链、可验证的里程碑呈现出来，影响力会成倍放大。同时有意识地找一两个“能听懂你说话”的人，这是你心理健康的重要缓冲。'
+          }
+        },
+        INTP: {
+          name: '逻辑学家', rarity: '3.3%', famous: '张衡、爱因斯坦、笛卡尔', bestMatch: ['ENTJ', 'ENFJ', 'ENTP'],
+          tagline: '概念拆解 · 智识诚实 · 跨域联想',
+          tags: ['概念拆解', '智识诚实', '跨域联想'],
+          overview: '结论在眼前，试问它凭什么成立。',
+          traits: '思维模式<br>外部信息进来，你会把它拆成最基本的命题，逐一检验“这和我已有的逻辑体系是否一致”。不一致时，你要么拒绝，要么重构框架——后者是你最享受的智力活动。<br><br>你的联想方式<br>一个想法触发另一个，再触发另一个，在头脑里形成树状分叉。这让你有极强的跨领域连接能力，也让你很难“停下来”。<br><br>你的记忆特点<br>你记得大量冷知识，却记不住昨天钥匙放哪。细节存在，但检索效率低，容易被联想流覆盖。<br><br>你的短板<br>你并非不在乎他人。恰恰相反，社交信号在无意识层面持续被接收，只是意识层面不知道如何处理。一个在聚会上沉默的你，可能正在内心反复回放刚才说错的一句话。',
+          strengths: '- 能把复杂问题拆到最基本前提，发现别人忽略的逻辑漏洞<br>- 不因立场或情感扭曲推理，愿意承认“我之前想错了”<br>- 能把不同领域的模式连接起来，产生原创洞见<br>- 不需要外部认可维持自我价值，孤立环境中仍能持续工作',
+          blindspots: '- 想法太多、收束太少，“知道该做什么”和“实际去做”之间鸿沟巨大<br>- 不知道什么时候该说话、该说什么，可能被误判为冷漠，实则是不知所措<br>- 一切要经过自己逻辑检验，难以服从“因为规定如此”的指令<br>- 需要快速决策时倾向继续收集信息，而非“足够好就行动”',
+          pref: {
+            E_I: '内倾思考（Ti）<br>你的认知姿态向内收敛。外部信息被拆解为最基本命题，逐一检验一致性。它不追求“在外部世界产生结果”，而追求“内部框架没有矛盾”。这解释了为什么你可以花几个小时想一个与现实无关的问题，并觉得比完成工作更有意义。',
+            S_N: '外倾直觉（Ne）<br>它在你这里不是外向的创意迸发，而是安静的分叉联想。它带来跨域连接能力，也让你很难停下来。',
+            T_F: '内倾感觉（Si）<br>它在“突然想起一个精确事实”和“完全忘记刚才要做什么”之间切换。',
+            J_P: '外倾情感（Fe）<br>这是你最柔软也最笨拙的部分。它在无意识层面持续接收社交信号，只是意识层面不知道如何处理。它的成长对你至关重要——不是为了变得合群，而是为了不让这个“沉默的雷达”在后台持续耗电。'
+          },
+          career: {
+            position: '你需要以问题为导向、而非以流程为导向的工作。核心诉求是“有权定义问题的框架”，而不是在别人给定的框架里执行。',
+            environment: '- 低社交频率、低情绪劳动<br>- 大量独立工作时间，不被频繁打断<br>- 评价基于“想法的质量”，而非工时或服从度<br>- 有一两个能做智力对话的同事',
+            path: '- 早期：进入研究、分析、开发岗，刻意积累“把想法落地为可交付物”的经验——这对你是练习，不是天性<br>- 中期：成为某一技术或知识领域的深度专家，同时用项目管理的框架约束自己的发散倾向<br>- 长期：独立研究者、顾问，或在一线技术岗保留“思考者”角色，而非被迫转管理',
+            caution: '- 高频情感劳动的岗位（客户成功、一线管理、HR）——持续人际压力会耗竭你<br>- “研究型”头衔但实际以会议和汇报为主的工作<br>- 面试时确认团队是否容忍试错：你的产出往往非线性，需要空间',
+            explore: '软件架构/算法、数据科学、理论方向学术研究、技术写作、系统分析、独立开发者/顾问、游戏机制设计、投资研究。'
+          },
+          love: {
+            advantage: '你提供智识上的尊重与空间，不试图控制伴侣，对对方的独立性和奇思妙想有天然包容。和你在一起，不需要应付过度的情绪索取或社交表演。当伴侣真正需要分析一个问题时，你会投入大量精力帮对方理清思路——这是你表达关心的方式。',
+            caution: '- 伴侣分享情绪时，你可能先分析“你为什么会有这种感觉”，而非先回应感受<br>- 你容易忘记回消息、错过纪念日、忽略日常小需求。不是不在乎，是注意力不在那里<br>- 你对“持续共处”的耐受度有限，伴侣可能感到被推开。需要明确说清“我需要独处”不等于“我不想要你”<br>- 你享受逻辑辩论，但伴侣可能在争论中感到被否定。对大多数人而言，争论的内容和关系是连在一起的'
+          },
+          growth: {
+            direction: '把你的思考产出与外部世界连接。一个只有自己知道的精妙想法，在现实世界中的价值是零。刻意发展外倾思考：设截止日期、公开承诺、用“完成”而非“完美”作标准。情感能力的成长不是变成社交达人，而是学会在关键关系中进行最基本的情感确认。建立“情感仪式”的外部规则，比如每天主动问一句“今天感觉怎么样”并听完不分析。',
+            problems: '- 在团队项目中被边缘化，“不主动沟通”被解读为“不合作”<br>- 因长期拖延交付被贴上“不靠谱”标签，尽管交付时质量很高<br>- 在亲密关系中反复因“忘了/没注意到”伤害伴侣，自己觉得委屈',
+            solutions: '你最大的价值是发现别人看不见的逻辑漏洞和替代方案。要发挥它，需要学会在适当时机、用他人能理解的语言说出来。一个可行策略：找一个互补的执行伙伴（通常是执行或情感功能较强的类型），你负责想，对方负责推。这不是妥协，是杠杆。',
+            leverage: '你最大的价值是发现别人看不见的逻辑漏洞和替代方案。要发挥它，需要学会在适当时机、用他人能理解的语言说出来。一个可行策略：找一个互补的执行伙伴（通常是执行或情感功能较强的类型），你负责想，对方负责推。这不是妥协，是杠杆。'
+          }
+        },
+        ENTJ: {
+          name: '指挥官', rarity: '1.8%', famous: '拿破仑、乔布斯、撒切尔夫人', bestMatch: ['INFP', 'INTP'],
+          tagline: '推动力 · 系统思维 · 压力决断',
+          tags: ['推动力', '系统思维', '压力决断'],
+          overview: '目标既定，障碍只是待办事项。',
+          traits: '思维模式<br>你以外部世界的效率、结果、可衡量性为第一判断标准。你不是先想清楚再行动，而是在行动中思考：这个方案能不能产生结果？能就继续，不能就换。<br><br>你的方向感<br>你的行动服务于一个长期目标，但这个目标往往在行动中逐渐清晰，而非一开始就完整。和内向战略型不同，你的长期愿景是可修改的，根据执行反馈不断调整。<br><br>你的现场感<br>你对当下环境有较好的感知和掌控：走进一个房间知道怎么让一群人注意你，在会议室里能迅速判断权力格局、把握发言时机。<br><br>你的短板<br>你可以分析别人的情绪，但面对自己“到底想要什么（除了成就之外）”时，常常一片空白。长期忽视内在价值后，可能在某个时刻突然怀疑“这一切到底有什么意义”。',
+          strengths: '- 能把“讨论”变成“决定”，把“决定”变成“执行”<br>- 能看到组织中的结构性问题，并设计可操作的解决方案<br>- 信息不完整、他人犹豫时，你敢承担决策责任<br>- 善于识别和调动完成任务所需的人、财、信息',
+          blindspots: '- 对他人的疲惫、抵触、受伤信号不敏感，或将其解读为“不够努力”<br>- 容易“接管”而不是“授权”，团队逐渐失去主动性<br>- 你的处理速度远高于多数人，容易在别人还在消化时已推进到下一步<br>- 长期忽视内在价值后，可能突然倦怠，或全盘否定既往成就',
+          pref: {
+            E_I: '外倾思考（Te）<br>你的认知是外部结果导向的。Te的判断标准极其务实：能不能产生结果？能就继续，不能就换。这让你在不确定环境中极具适应性，但也让你容易忽略那些“暂时没有结果但长期重要”的事物——关系的维护、身体的休息、内心的声音。',
+            S_N: '内倾直觉（Ni）<br>没有它，你的行动是纯粹的忙碌；有了它，你的行动服务于一个正在成形的长期图景。但你的长期愿景是可修改的，根据执行反馈不断调整。这是优势也是风险：调整过于频繁，组织会失去方向感。',
+            T_F: '外倾感觉（Se）<br>你知道怎么走进一个房间、怎么让一群人注意你、怎么在关键时刻展现存在感。这种身体性的自信是很多内向类型羡慕的，但也可能让你低估那些在社交场合中感到不适的人所付出的努力。',
+            J_P: '内倾情感（Fi）<br>它不是“没有感情”，而是感情在意识层面没有语言。你可能在做完一件伤害他人的事之后才意识到“我好像有点过分”，但说不清为什么。它的成长是你走出中年危机的唯一路径——不是通过取得更多成就，而是通过学会回答“抛开所有头衔和成果，我是谁”。'
+          },
+          career: {
+            position: '你需要有明确目标、有决策权、有可衡量结果的位置。你是天生的组织构建者，但要警惕：不是所有组织都欢迎被构建。最适合你的是增长期、变革期或竞争压力下的环境；在稳定且抗拒变化的文化里，你会变成“麻烦制造者”。',
+            environment: '- 结果导向、节奏较快、奖励决断力<br>- 有清晰晋升通道或可自主定义的成长路径<br>- 周围是执行力强的团队，而非需要你反复推动的人<br>- 允许你在战略层面参与，而非只执行上级既定方案',
+            path: '- 早期：在业务或项目岗快速积累“从0到1”的交付记录<br>- 中期：转向管理或创业，核心挑战是从“自己冲锋”到“通过他人达成目标”——这是你最难的转型<br>- 长期：组织领导者、创业者，或需要扭转局面的变革负责人',
+            caution: '- 决策链冗长、以“共识”为名拖延的组织——你会迅速失去耐心<br>- “管理培训生”类轮岗虚职——你需要真实责任才能投入<br>- 上级偏好细节控制或不愿授权，你会陷入持续摩擦',
+            explore: '企业管理/运营、创业、战略或重组咨询、投资（判断与推动并重）、销售管理、项目总监、公共部门改革推动角色。'
+          },
+          love: {
+            advantage: '你提供方向感与可靠性。你不擅长甜言蜜语，但会用行动解决问题：规划共同目标、处理实际困难、为关系的未来搭框架。对欣赏“被带领”或“并肩前进”的伴侣，你的果断和担当是极强的吸引力。你不拖泥带水，问题倾向直接摆上台面解决。',
+            caution: '- 你很难说出“我需要你”或“我受伤了”，伴侣可能长期感到情感上是单向投入<br>- 你可能不自觉地用效率逻辑对待关系——“这个问题不是已经讨论过并达成方案了吗？”忽略了情感问题需要反复被倾听，而非被解决<br>- 如果伴侣的生活节奏与你的成就驱动不匹配，你可能表现出轻视或施压<br>- 你的辩论能力和语速在冲突中是武器级的，伴侣可能在争论中被压制而非被理解'
+          },
+          growth: {
+            direction: '学会在“推动”之外“等待”。不是所有问题都需要立刻解决，不是所有人都能以你的速度前进。承认效率不是唯一的价值标准，人的感受不是需要被处理的故障，而是关系本身的构成材料。练习在安全的关系中表达脆弱。',
+            problems: '- 在组织中因推进过快而树敌，被评价为“不近人情”<br>- 在亲密关系中长期忽视情感维度，直到伴侣提出分手才意识到问题<br>- 中年阶段出现意义感危机：外部成就无法再提供满足时，内在的空白会变成巨大的空洞',
+            solutions: '你最大的优势是把愿景变成现实。要发挥它而不造成附带伤害，关键是“用别人能接受的速度推动”。一个实用方法：说出你的方案之后，刻意停顿，问“你们怎么看”，并且真的听完。你的决断力是稀缺资源，但只有配上对他人节奏的尊重，才能从“能干的人”变成“让人愿意跟随的人”。',
+            leverage: '你最大的优势是把愿景变成现实。要发挥它而不造成附带伤害，关键是“用别人能接受的速度推动”。一个实用方法：说出你的方案之后，刻意停顿，问“你们怎么看”，并且真的听完。你的决断力是稀缺资源，但只有配上对他人节奏的尊重，才能从“能干的人”变成“让人愿意跟随的人”。'
+          }
+        },
+        ENTP: {
+          name: '辩论家', rarity: '3.5%', famous: '苏格拉底、富兰克林', bestMatch: ['INFJ', 'INTJ'],
+          tagline: '可能性生成 · 快速学习 · 辩论说服',
+          tags: ['可能性生成', '快速学习', '辩论说服'],
+          overview: '规则可以被质疑，答案可以被验证。',
+          traits: '思维模式<br>任何被当作理所当然的事情，你都本能地想质疑一下。看到一个规则，想到“如果反过来会怎样”；听到一个结论，想到“有没有可能相反的情况也成立”。<br><br>你的逻辑骨架<br>你的辩论有杀伤力，不是因为声音大，而是因为你能精准找到对方论证中的不一致之处。当一个更自洽的框架出现，你会毫不犹豫抛弃旧的——这让你知识更新极快，也让你显得“没有立场”。<br><br>你的社交感知<br>你对群体氛围有相当程度的感知和调节能力。成熟的你知道什么时候该收、什么时候该调侃；不成熟时，可能用这种能力“逗弄”他人并观察反应。<br><br>你的短板<br>你对常规、惯例、细节维护的耐受度极低。容易忘记截止日期、忽略流程要求、在需要“按规矩来”的场合感到窒息。更关键的是，你对“锁定”有深层抗拒，这在职业和关系中表现为“保持选择开放”。',
+          strengths: '- 短时间内产生大量不同角度的想法<br>- 进入新领域能迅速抓住核心逻辑，不纠缠细节<br>- 善于从对方论证中找漏洞，并用替代框架重新定义问题<br>- 在变化中比在稳定中更自如，不害怕推翻重来',
+          blindspots: '- 不断产生新方向，收尾工作变成酷刑，完成度是持续失分项<br>- 你享受逻辑交锋，但“让我挑战一下你的想法”和“让我证明你错了”在听者耳中常难区分<br>- 对“锁定一个选项、放弃其他可能性”的抗拒，让你在职业和关系中倾向留后门<br>- 容易忘记吃饭、睡眠混乱、对常规健康管理缺乏动力',
+          pref: {
+            E_I: '外倾直觉（Ne）<br>你的认知姿态向外发散。外部世界的任何刺激都会触发联想分叉。这让你在创意和辩论中极具杀伤力，但也让你很难在一个方向持续深耕——因为深耕意味着关闭其他可能性，而你的本能是保持所有门都开着。',
+            S_N: '内倾思考（Ti）<br>它为你的联想洪流提供逻辑堤坝。你的联想不是无目的的胡思乱想，而是服务于“找到一个更自洽的解释框架”。当更好的框架出现，你会毫不犹豫抛弃旧的——这让你知识更新极快，也让你显得没有立场。',
+            T_F: '外倾情感（Fe）<br>它是社交工具而非核心需求。你可以用它调节气氛、吸引注意、感知群体情绪，但这种使用是策略性的。成熟时用它让对话更有效；不成熟时用它操控他人反应以获取乐趣。',
+            J_P: '内倾感觉（Si）<br>它不仅关乎细节和常规，更关乎时间中的连续性：记住过去的承诺、维护稳定的习惯、在关系中提供可预期的存在。你的头脑生活在未来和可能性中，它的缺失让你在“当下的、具体的、重复的”维度持续失分。它的成长不是要你变成规律生活的信徒，而是让你意识到：自由不是没有约束，而是有能力选择约束。'
+          },
+          career: {
+            position: '你需要允许探索、奖励创意、容忍一定混乱的环境。你最适合项目的“前端”——定义问题、生成方案、挑战现状，而不适合“后端”做维护和优化。理想角色是“内部创业者”或“创新触发者”，而非运营管理者。',
+            environment: '- 有智力挑战和新鲜感，避免高度重复<br>- 允许试错空间和非线性路径<br>- 有可以辩论碰撞的同事，而非只能服从的层级<br>- 对“完成度”有合理弹性，或有人帮你补位收尾',
+            path: '- 早期：进入创意、策略、产品、营销等前端岗，积累“把想法变成可见成果”的经验<br>- 中期：找到互补的执行型伙伴，或进入需要“从0到1”而非“从1到100”的角色<br>- 长期：创业者、创新顾问、独立内容创作者，或在大组织中担任“变革催化剂”——警惕被组织同化为“开会的人”',
+            caution: '- 运营、维护、合规、质量控制——这些领域你会持续犯错且感到痛苦<br>- “战略”头衔但实际需要大量文档和流程工作<br>- 团队中没人负责收尾和细节，你的项目会不断烂尾，最终损害信誉',
+            explore: '创业（产品/模式创新）、营销策划、品牌策略、风险投资、前端产品经理、咨询（创意与问题定义阶段）、编剧/内容创作、商业开发。'
+          },
+          love: {
+            advantage: '你提供永不无聊的智识刺激。你能接住伴侣的任何话题，从严肃哲学到荒诞玩笑，并让对话变有趣。你不吝于表达欣赏，也善于用幽默化解紧张。对同样享受精神碰撞的伴侣，你极富吸引力。',
+            caution: '- 你对“锁定”的深层不适，可能让伴侣感到你在关系中“留了一扇后门”，或在讨论未来时含糊其辞<br>- 伴侣表达感受或观点时，你可能本能地开始“挑战”它——在对方需要认同的时刻，这会造成真实伤害<br>- 你容易忘记纪念日、忽略日常小需求、在需要稳定陪伴时心不在焉。不是不爱，是注意力被新刺激拉走了<br>- 你擅长用智识化或幽默处理情感问题，伴侣可能感到自己的感受没被认真对待'
+          },
+          growth: {
+            direction: '从“可能性收集者”变成“可能性实现者”。刻意建立最低限度的日常结构、设定截止日期、学会在“不够完美但已完成”的东西上交付。学会区分“可以辩论的对象”和“需要被倾听的对象”。',
+            problems: '- 因“只有开头没有结尾”的记录而失去信任<br>- 因“认真不起来”而被伴侣认为不够投入<br>- 用辩论和幽默回避真实的情感冲突，直到问题积累到无法回避',
+            solutions: '你最大的价值是在别人卡住的地方打开新方向。要发挥它，关键是找到一个能接住你想法并落地的搭档或团队，同时学会在抛出想法后不立刻跑向下一个，而是停留足够久让它被理解。你不需要变成执行者，但需要学会尊重执行的难度。',
+            leverage: '你最大的价值是在别人卡住的地方打开新方向。要发挥它，关键是找到一个能接住你想法并落地的搭档或团队，同时学会在抛出想法后不立刻跑向下一个，而是停留足够久让它被理解。你不需要变成执行者，但需要学会尊重执行的难度。'
+          }
+        },
+        INFJ: {
+          name: '提倡者', rarity: '1.5%', famous: '马丁·路德·金、柏拉图', bestMatch: ['ENFP', 'ENTP'],
+          tagline: '深度洞察 · 意义驱动 · 安静的影响力',
+          tags: ['深度洞察', '意义驱动', '安静的影响力'],
+          overview: '我读懂你的沉默，也看见你的可能。',
+          traits: '思维模式<br>你习惯从表面信息背后寻找“真正在发生什么”。一句话、一个表情、一次沉默，你会自动追问它背后的动机和长期走向。你形成的判断往往说不清来源，但很坚定。<br><br>你的情感方式<br>你的关心是向外投射的：你容易感知他人的情绪，并把它当作自己的责任。你希望自己的存在对别人有实际意义，这种需求比“被喜欢”更深。<br><br>你的内在逻辑<br>你心里有一套关于“事情应该怎样”的框架，当外部世界与它冲突时，你会感到不适，但通常不直接争论，而是退回到自己的判断里。<br><br>你的短板<br>你对身体信号和当下环境的感知偏弱。压力大时，你可能忽略吃饭、睡眠、身体不适，直到撑不住才停下来。',
+          strengths: '- 能敏锐感知他人的情绪和未说出口的需求<br>- 对意义和长期走向有很强的直觉判断<br>- 能在安静中持续投入一件自己认为重要的事<br>- 对他人的痛苦有真实的共情，而非表演性的关心',
+          blindspots: '- 容易把他人的情绪当作自己的责任，过度消耗<br>- 理想图景太清晰，现实达不到时容易陷入失望或自我怀疑<br>- 不直接表达需求，期待别人“应该能感觉到”，落空后默默受伤<br>- 长期忽视身体信号，压力期容易健康崩溃',
+          pref: {
+            E_I: '内倾直觉（Ni）<br>你的认知姿态是收敛式的，但收敛的方向是“意义”而非“效率”。你自动过滤掉表面信息，只保留能拼入整体图景的碎片。这让你洞察力强，也容易在早期锁定一个解释，之后只吸纳支持它的信息。',
+            S_N: '外倾情感（Fe）<br>你的关心向外投射，容易把他人的情绪当作自己的责任。它让你有很强的共情力，也让你容易过度承担。',
+            T_F: '内倾思考（Ti）<br>你心里有一套“事情应该怎样”的框架，冲突时你通常退回自己的判断，而非直接争论。',
+            J_P: '外倾感觉（Se）<br>你对身体信号和当下环境感知偏弱。发展它不是要你变成感官享乐者，而是学会定期用身体把大脑拉回地面。'
+          },
+          career: {
+            position: '你的职业驱动力是“做有意义的事，并对人产生真实影响”。你需要能运用洞察力、有相当自主性、且组织价值与你不冲突的环境。纯粹以数字或效率为唯一标准的工作，会持续消耗你。',
+            environment: '- 允许深度工作，减少高频社交消耗<br>- 组织目标与你的价值感一致，或至少不冲突<br>- 有一对一深度沟通的机会，而非只做表面协调<br>- 评价标准包含“对人的影响”，而非只看硬指标',
+            path: '- 早期：在咨询、教育、心理、内容、公益等方向积累“把洞察转化为可交付成果”的经验<br>- 中期：转向需要深度判断的角色，如项目负责人、内容主理、组织发展顾问，核心挑战是从“自己感受”到“用结构表达”<br>- 长期：成为某个领域的意义建构者——独立顾问、创作者、组织文化推动者',
+            caution: '- 纯销售、高频电话、以话术为核心的工作——情感消耗极大<br>- 组织价值观与你明显冲突的岗位，你会长期内耗<br>- 头衔好听但没有实际影响力的虚职',
+            explore: '心理咨询/教练、教育、内容创作、组织发展、用户研究、公益项目、品牌叙事、人力资源中的深度岗位。'
+          },
+          love: {
+            advantage: '你能感知伴侣没说出口的情绪，并给出很深的接纳。你重视关系的质量而非形式，愿意为真正的联结投入大量心力。对愿意深度沟通的伴侣，你能提供一种“被真正看见”的体验。',
+            caution: '- 你容易把伴侣的情绪当作自己的责任，长期承担过多<br>- 你不直接表达需求，期待对方“应该能感觉到”，落空后默默受伤<br>- 理想化的关系图景可能让你对现实中的摩擦过度失望<br>- 冲突时你倾向退回内心，而非当场表达，伴侣可能感到被关闭在外'
+          },
+          growth: {
+            direction: '学会区分“感知到的”和“确认过的”。你的直觉很强，但并非每次都对；用语言去验证，而不是在心里独自推演。同时刻意发展身体感知——运动、规律作息，防止长期忽视身体信号。练习把“我希望你……”说出口，而不是等待被感知。接受关系中的摩擦是常态而非失败的信号。定期检查自己是否在过度承担对方的情绪。',
+            problems: '- 因不直接表达需求而被忽视，然后积累委屈<br>- 在组织中因“太理想化”被评价为不切实际<br>- 长期承担他人情绪后突然耗竭，选择彻底撤退',
+            solutions: '你的洞察力如果只留在心里，价值有限。学会用结构化的方式表达——写下来、画出来、用具体例子说明。找到一个能承接你想法的表达渠道（写作、一对一沟通、小范围分享），比在大群体中消耗更有效。',
+            leverage: '你的洞察力如果只留在心里，价值有限。学会用结构化的方式表达——写下来、画出来、用具体例子说明。找到一个能承接你想法的表达渠道（写作、一对一沟通、小范围分享），比在大群体中消耗更有效。'
+          }
+        },
+        INFP: {
+          name: '调停者', rarity: '4.4%', famous: '莎士比亚、J.R.R.托尔金', bestMatch: ['ENFJ', 'ENTJ'],
+          tagline: '内在价值 · 共情深度 · 创造性表达',
+          tags: ['内在价值', '共情深度', '创造性表达'],
+          overview: '忠于内心，才配得上真正的生活。',
+          traits: '思维模式<br>你习惯先感受“这件事对我、对别人意味着什么”，再考虑逻辑和效率。你的判断来自一套内在的价值标准，而不是外部规则。<br><br>你的联想方式<br>你的内心世界丰富而发散：一个画面、一段文字、一种情绪，都能触发大量联想。这让你有很强的创造性，也让你很难收束到一件事上。<br><br>你的记忆特点<br>你对过去的情绪记忆很敏感，某些场景会反复回放。这让你有深度，也容易让你困在过去的感受里。<br><br>你的短板<br>在需要快速组织语言、当场表达立场的场合，你容易卡住。不是没有想法，是想法太多且太在意“说得对不对”。',
+          strengths: '- 对他人痛苦有真实的共情，而非表演性关心<br>- 有丰富的内心世界和创造性表达的能力<br>- 对“真实”有很高的要求，不轻易妥协<br>- 能在安静中持续投入自己认为重要的事',
+          blindspots: '- 想法很多，落地很少，“知道该做什么”和“实际去做”之间鸿沟大<br>- 在需要当场表达、快速决策的场合容易卡住<br>- 容易把情绪内化，受伤后不表达，独自消化<br>- 对现实的琐碎事务缺乏动力，容易拖延',
+          pref: {
+            E_I: '内倾情感（Fi）<br>你的判断来自一套内在价值标准，而不是外部规则。你对“真实”的要求极高，不轻易妥协。',
+            S_N: '外倾直觉（Ne）<br>你的内心世界丰富而发散，一个画面、一段文字都能触发大量联想。这让你有创造性，也让你难以收束。',
+            T_F: '内倾感觉（Si）<br>你对过去的情绪记忆很敏感，某些场景会反复回放。这让你有深度，也容易困在过去的感受里。',
+            J_P: '外倾思考（Te）<br>在需要快速组织语言、当场表达立场的场合，你容易卡住。发展它不是要你变成冷酷的执行者，而是学会用结构保护你的创造力。'
+          },
+          career: {
+            position: '你的职业驱动力是“做与内在价值一致的事，并能表达真实的自己”。你需要有相当自主性、允许创造性表达、且组织价值与你不冲突的环境。',
+            environment: '- 允许独立工作和创造性表达<br>- 组织价值与你不明显冲突<br>- 评价标准不只看硬指标，也看“对人的意义”<br>- 社交频率适中，不要求高频表演性互动',
+            path: '- 早期：在写作、设计、教育、内容、公益等方向积累“把内心想法变成可交付成果”的经验<br>- 中期：找到能承接你创造力的渠道，同时刻意练习结构和截止日期<br>- 长期：独立创作者、咨询师、教育者，或在组织中保留“表达者”角色',
+            caution: '- 高频销售、电话营销、以话术为核心的工作<br>- 组织价值观与你明显冲突的岗位<br>- 需要大量即时决策和公开表达的岗位',
+            explore: '写作/内容创作、设计、心理咨询、教育、公益项目、用户研究、品牌叙事、插画/艺术方向。'
+          },
+          love: {
+            advantage: '你重视真实的情感联结，愿意为伴侣的内心世界投入很深的关注。你能接纳伴侣的脆弱，不轻易评判。对同样重视深度沟通的伴侣，你能提供一种“被真正理解”的体验。',
+            caution: '- 你容易把情绪内化，受伤后不表达，独自消化，伴侣可能不知道发生了什么<br>- 理想化的关系图景可能让你对现实摩擦过度失望<br>- 你不擅长处理现实琐事和冲突中的具体问题，容易回避<br>- 对“真实”的高要求可能让你对伴侣的普通缺点过度敏感'
+          },
+          growth: {
+            direction: '把你的内心世界与外部现实连接。想法只有被表达出来才有价值。刻意发展外倾思考：设小目标、用截止日期约束自己、接受“完成比完美重要”。练习在受伤时及时表达，而不是等到积累到无法承受。接受关系中的现实摩擦是常态。',
+            problems: '- 因不表达需求而被忽视，然后积累委屈<br>- 因拖延和落地困难被贴上“不靠谱”标签<br>- 在冲突中回避，直到关系无法挽回',
+            solutions: '你的共情和创造力是稀缺资源。找到一个能承接它们的渠道——写作、创作、一对一深度沟通。同时找一个互补的执行伙伴，帮你把想法落地。这不是妥协，是让世界看到你内心世界的方式。',
+            leverage: '你的共情和创造力是稀缺资源。找到一个能承接它们的渠道——写作、创作、一对一深度沟通。同时找一个互补的执行伙伴，帮你把想法落地。这不是妥协，是让世界看到你内心世界的方式。'
+          }
+        },
+        ENFJ: {
+          name: '主人公', rarity: '2.5%', famous: '奥巴马、奥普拉', bestMatch: ['INFP', 'ISFP'],
+          tagline: '影响力 · 共情连接 · 组织他人',
+          tags: ['影响力', '共情连接', '组织他人'],
+          overview: '让每个人被看见，共识才会发光。',
+          traits: '思维模式<br>你习惯先感知“这个群体的状态怎样、每个人需要什么”，然后自然地想推动它变好。你的关注向外投射，他人的成长和感受对你来说是很真实的动力。<br><br>你的方向感<br>你心里有一个关于“事情应该往哪走”的图景，并善于把它变成对别人有吸引力的愿景。你希望自己的影响力是正向的。<br><br>你的社交感知<br>你对群体氛围有很强的感知和调节能力，知道什么时候该推动、什么时候该安抚。<br><br>你的短板<br>你对自己的内在逻辑和独立判断关注不足。压力大时，你可能过度依赖外部反馈来确认“我做得好不好”。',
+          strengths: '- 能敏锐感知群体中每个人的状态，并自然推动氛围变好<br>- 善于把愿景表达成对别人有吸引力的东西<br>- 对他人的成长有真实的投入，而非表演性关心<br>- 有组织力和推动力，能让一群人朝一个方向走',
+          blindspots: '- 容易过度承担他人的情绪和期待，长期消耗<br>- 对外部反馈依赖较强，压力大时容易自我怀疑<br>- 容易忽略自己的真实需求，把“别人需要我”当作存在感来源<br>- 对冲突有回避倾向，宁愿自己调整也不愿让别人不舒服',
+          pref: {
+            E_I: '外倾情感（Fe）<br>你的关注向外投射，他人的成长和感受对你是很真实的动力。它让你有很强的共情和组织力，也让你容易过度承担。',
+            S_N: '内倾直觉（Ni）<br>你心里有一个关于“事情应该往哪走”的图景，并善于把它变成对别人有吸引力的愿景。',
+            T_F: '外倾感觉（Se）<br>你对群体氛围有很强的感知和调节能力，知道什么时候该推动、什么时候该安抚。',
+            J_P: '内倾思考（Ti）<br>你对自己的内在逻辑和独立判断关注不足。压力大时，你可能过度依赖外部反馈来确认“我做得好不好”。发展它不是要你变得冷漠，而是学会在关心他人之前，先确认自己的判断。'
+          },
+          career: {
+            position: '你的职业驱动力是“对人产生正向影响，并组织资源让事情变好”。你需要能运用共情和组织力、有相当自主性、且组织价值与你不冲突的环境。',
+            environment: '- 有真实的人际互动和影响力空间<br>- 组织价值与你的正向愿景一致<br>- 允许你组织、推动、连接人和事<br>- 评价标准包含“对人的影响”，而非只看硬指标',
+            path: '- 早期：在教育、培训、咨询、组织发展、公益等方向积累“把共情转化为实际影响”的经验<br>- 中期：转向需要组织和影响力的角色，如团队负责人、项目主理、组织发展顾问<br>- 长期：成为某个领域的连接者和推动者——团队领导者、组织顾问、教育者、公益项目负责人',
+            caution: '- 纯技术、低人际互动的岗位——你会感到缺乏意义感<br>- 组织价值观与你明显冲突的岗位，你会长期内耗<br>- 需要大量独立决策、缺乏人际反馈的岗位',
+            explore: '教育/培训、心理咨询/教练、组织发展、人力资源管理、公益项目、品牌传播、团队管理、用户运营。'
+          },
+          love: {
+            advantage: '你能感知伴侣的状态，并主动为关系投入心力。你重视共同成长，愿意为对方的可能性提供支持。对需要被看见和鼓励的伴侣，你能提供很强的支持感。',
+            caution: '- 你容易过度承担伴侣的情绪和期待，长期消耗<br>- 你可能忽略自己的真实需求，把“对方需要我”当作关系的主要支点<br>- 对冲突有回避倾向，宁愿自己调整也不愿让对方不舒服<br>- 对外部反馈依赖较强，伴侣的评价可能过度影响你的自我感受'
+          },
+          growth: {
+            direction: '学会把关注从“别人需要什么”部分转向“我自己怎么判断”。发展独立的内在逻辑，减少对外部反馈的依赖。同时接受：不是所有关系都需要你负责。练习表达自己的需求，而不是只关注对方需要什么。',
+            problems: '- 因过度承担他人情绪而突然耗竭<br>- 在组织中因“太关注人”被评价为不够理性<br>- 长期忽略自己需求后，出现意义感危机',
+            solutions: '你的共情和组织力是稀缺资源。学会用结构保护它们——设定边界、区分“我能影响的”和“我不该承担的”。找到一个能让你持续发挥影响力、同时不被过度消耗的场域。',
+            leverage: '你的共情和组织力是稀缺资源。学会用结构保护它们——设定边界、区分“我能影响的”和“我不该承担的”。找到一个能让你持续发挥影响力、同时不被过度消耗的场域。'
+          }
+        },
+        ENFP: {
+          name: '竞选者', rarity: '8.1%', famous: '罗宾·威廉姆斯、马克·吐温', bestMatch: ['INFJ', 'INTJ'],
+          tagline: '热情探索 · 连接力 · 感染力',
+          tags: ['热情探索', '连接力', '感染力'],
+          overview: '世界很大，可能性比答案更多。',
+          traits: '思维模式<br>任何事物在你眼里都不止一种可能。一个人、一件事、一个想法，你会自动联想出很多分支和连接。这让你有很强的感染力和创造力，也让你很难收束到一条路。<br><br>你的价值方式<br>你对“真实”有很高的要求，讨厌表演性的社交。你的判断来自内在价值，而非外部规则。<br><br>你的社交感知<br>你对群体氛围有较好的感知和调节能力，能自然地把气氛带起来。<br><br>你的短板<br>你对常规、细节、持续维护的耐受度较低。热情退去后，收尾和坚持变成困难。',
+          strengths: '- 能快速对人和事产生热情，并感染周围的人<br>- 有很强的可能性联想和创造性表达能力<br>- 对“真实”有很高的要求，不轻易妥协<br>- 能在变化中保持适应力，不害怕重新开始',
+          blindspots: '- 热情来得快退得也快，收尾和坚持是持续失分项<br>- 同时开太多扇门，很难在一个方向持续深耕<br>- 对常规和细节维护缺乏动力，容易在重复事务上失分<br>- 容易把情绪外化，受伤时反应明显，但也恢复得快',
+          pref: {
+            E_I: '外倾直觉（Ne）<br>任何事物在你眼里都不止一种可能。这让你有很强的感染力和创造力，也让你很难收束到一条路。',
+            S_N: '内倾情感（Fi）<br>你对“真实”有很高的要求，讨厌表演性社交。你的判断来自内在价值，而非外部规则。',
+            T_F: '外倾情感（Fe）<br>你对群体氛围有较好的感知和调节能力，能自然地把气氛带起来。',
+            J_P: '内倾感觉（Si）<br>它不仅关乎细节，更关乎时间中的连续性：记住承诺、维护习惯、在关系中提供可预期的存在。它的成长不是要你变成规律生活的信徒，而是让你意识到：自由不是没有约束，而是有能力选择约束。'
+          },
+          career: {
+            position: '你的职业驱动力是“做有热情、能表达真实自我、并对人有感染力的事”。你需要有相当自主性、允许创造性表达、且有新鲜感的环境。',
+            environment: '- 有新鲜感和智力挑战，避免高度重复<br>- 允许创造性表达和非线性路径<br>- 有真实的人际互动和影响力空间<br>- 对“完成度”有合理弹性，或有人帮你补位收尾',
+            path: '- 早期：在营销、内容、教育、创意、社群等方向积累“把热情变成可见成果”的经验<br>- 中期：找到能承接你创造力的渠道，同时刻意练习结构和坚持<br>- 长期：独立创作者、品牌主理、社群运营者，或在组织中担任“创意触发者”',
+            caution: '- 高度重复、流程固定的岗位——你会迅速失去动力<br>- 需要长期维护和细节管理的岗位<br>- 缺乏人际互动和表达空间的岗位',
+            explore: '营销策划、内容创作、品牌传播、社群运营、教育培训、活动策划、创意方向的产品经理、独立创作者。'
+          },
+          love: {
+            advantage: '你能给关系带来热情和新鲜感，善于表达欣赏和真实感受。你对伴侣的可能性有真实的兴趣，愿意鼓励对方探索。对需要被点燃的伴侣，你能提供很强的感染力。',
+            caution: '- 热情来得快退得也快，伴侣可能感到“你变了”<br>- 你容易同时开太多扇门，伴侣可能感到不够被专注对待<br>- 对常规和细节维护缺乏动力，日常事务上容易失分<br>- 情绪外化明显，冲突时反应强烈，虽然恢复也快'
+          },
+          growth: {
+            direction: '从“可能性收集者”变成“可能性实现者”。刻意建立最低限度的日常结构，学会在“不够完美但已完成”的东西上交付。这不是压抑你的热情，而是给它一个容器。练习在热情退去后仍然在场。',
+            problems: '- 因“只有开头没有结尾”的记录而失去信任<br>- 因热情转移太快而被伴侣认为不够投入<br>- 用新鲜感回避需要持续投入的深层问题',
+            solutions: '你的热情和感染力是稀缺资源。找到一个能接住你想法并帮你落地的搭档或团队，同时学会在抛出想法后停留足够久，让它被理解。你不需要变成执行者，但需要学会尊重执行的难度。',
+            leverage: '你的热情和感染力是稀缺资源。找到一个能接住你想法并帮你落地的搭档或团队，同时学会在抛出想法后停留足够久，让它被理解。你不需要变成执行者，但需要学会尊重执行的难度。'
+          }
+        },
+        ISTJ: {
+          name: '物流师', rarity: '13.8%', famous: '乔治·华盛顿、巴菲特', bestMatch: ['ESFP', 'ESTP'],
+          tagline: '可靠 · 条理 · 责任',
+          tags: ['可靠', '条理', '责任'],
+          overview: '经验可靠，流程让结果可复现。',
+          traits: '思维模式<br>你习惯先调取过去验证过的经验和方法，判断“这件事按什么流程做最稳妥”。你的判断建立在事实、先例和可核实的依据上，而不是凭感觉。<br><br>行动方式<br>你不满足于“想清楚”，你要“按计划完成”。你会把任务拆成步骤，排好顺序，然后一项项推进。这是你区别于那些想法很多但落不了地的人的地方。<br><br>内在价值<br>你心里有一套不轻易示人的标准，关于什么是对、什么是责任。你很少谈它，但遇到违背原则的事，你的抵抗方式是“不配合”，而不是争论。<br><br>你的短板<br>你对突然的变化、模糊的指令、没有先例可循的局面耐受度较低。当计划被打乱或规则不清晰时，你会感到明显的不安。',
+          strengths: '- 承诺过的事一定完成，可靠性极高<br>- 能把复杂任务拆成清晰步骤并稳定推进<br>- 对细节和流程有很强的把控力，不容易出错<br>- 在混乱中能守住基本秩序，是团队的稳定器',
+          blindspots: '- 对变化和模糊局面耐受度低，容易在需要灵活调整时卡住<br>- 容易觉得“别人做不如自己做”，授权困难<br>- 不擅长表达情感和肯定，身边的人可能不知道你怎么想<br>- 对新方法有本能的保留，可能错过更优解',
+          pref: {
+            E_I: '内倾感觉（Si）<br>你的认知姿态是回望式的。面对新情况，你先调取过去验证过的经验和方法，判断“按什么流程做最稳妥”。这让你稳定可靠，也让你对新方法有本能的保留。',
+            S_N: '外倾思考（Te）<br>你的行动有外部验证导向：一件事做得好不好，看它能不能按计划交付、经得起检验。这让你执行力强，也让你容易忽略“人的因素”。',
+            T_F: '内倾情感（Fi）<br>了解你真正在意什么，不要听你说，看你坚持什么、拒绝什么。',
+            J_P: '外倾直觉（Ne）<br>你对突然的变化、模糊的指令、没有先例的局面耐受度较低。发展它不是要你变成冒险家，而是学会在守住标准的同时，给“还没试过的方法”留一扇小窗。'
+          },
+          career: {
+            position: '你的职业驱动力是“把事做对、做稳、做到可交付”。你需要职责清晰、流程明确、评价标准可衡量的环境。需要频繁即兴发挥或规则朝令夕改的工作，会持续消耗你。',
+            environment: '- 职责清晰、流程明确、有章可循<br>- 以可靠性和成果评价人，而非关系或表演<br>- 有稳定的节奏和可预期的预期<br>- 允许你按自己的标准把事做到位',
+            path: '- 早期：在财务、运营、行政、质量、技术等方向建立“靠谱”的口碑<br>- 中期：转向需要把控流程和标准的角色，如主管、审核、项目管理，核心挑战是从“自己做到位”到“让别人也做到位”<br>- 长期：成为某个领域的标准守护者或运营负责人，拥有定义流程的权力',
+            caution: '- 规则朝令夕改、职责边界模糊的组织——你会持续不安<br>- 需要高频即兴创意、缺乏先例可循的岗位<br>- 头衔好听但没有明确职责的虚职',
+            explore: '财务/审计、运营管理、质量管理、行政/后勤管理、项目管理、法务合规、供应链、技术维护类岗位。'
+          },
+          love: {
+            advantage: '你的忠诚和可靠是关系的地基。你不轻易承诺，但承诺了就认真履行。你会用行动照顾伴侣的实际需要，把关系里的责任扛起来。对重视稳定和安全的伴侣，你是值得托付的人。',
+            caution: '- 你不擅长表达情感和肯定，伴侣可能长期不确定你怎么想<br>- 你对计划和秩序的坚持，可能让伴侣感到被安排、缺少弹性<br>- 变化和意外会让你不安，伴侣的即兴提议可能被你泼冷水<br>- 冲突时你倾向讲道理、摆事实，而伴侣可能只需要被安慰'
+          },
+          growth: {
+            direction: '在守住标准的同时，给变化留一点余地。不是所有事都需要先例，有些新方法值得试一次。同时练习表达情感——你的沉默在别人眼里可能被读成不满。练习把“我在意你”说出口，而不是只用行动表达。',
+            problems: '- 因不愿变通被视为固执，在需要灵活调整的场合失分<br>- 因不表达肯定而被认为冷漠，尽管你心里是认可的<br>- 长期承担过多责任后突然疲惫，却说不出口',
+            solutions: '你的可靠性是稀缺资源。要发挥它而不被消耗，关键是学会授权和说清楚标准——不是“别人做不好”，而是“把标准讲清楚，让别人也能做到位”。同时有意识地肯定身边的人，这不会削弱你的权威，反而会增加你的影响力。',
+            leverage: '你的可靠性是稀缺资源。要发挥它而不被消耗，关键是学会授权和说清楚标准——不是“别人做不好”，而是“把标准讲清楚，让别人也能做到位”。同时有意识地肯定身边的人，这不会削弱你的权威，反而会增加你的影响力。'
+          }
+        },
+        ISFJ: {
+          name: '守卫者', rarity: '14.0%', famous: '特蕾莎修女、凯特王妃', bestMatch: ['ESFP', 'ESTP'],
+          tagline: '体贴 · 尽责 · 稳定',
+          tags: ['体贴', '尽责', '稳定'],
+          overview: '我记得你的需要，也守得住日常。',
+          traits: '思维模式<br>你习惯先调取过去的具体经验和细节，判断“这件事怎么做才对、才稳妥”。你对人和事的记忆很具体，谁喜欢什么、上次怎么处理的，你都记得。<br><br>你的关心方式<br>你的关心是向外投射且具体的：不是空泛地说“加油”，而是记住对方的需要、把实际的事做好。你希望自己的付出对别人有实际帮助。<br><br>你的内在逻辑<br>你心里有一套关于“应该怎样”的框架，当外部世界与它冲突时，你会感到不适，但通常不直接争论，而是自己多做一些。<br><br>你的短板<br>你对突然的变化和模糊的局面耐受度较低。当计划被打乱或规则不清晰时，你会明显不安，但往往不表达。',
+          strengths: '- 记得别人的需要和细节，能提供具体而贴心的照顾<br>- 承诺过的事一定完成，尽责可靠<br>- 能在安静中持续投入，把琐碎的事做到位<br>- 对他人情绪有敏锐感知，能察觉气氛的细微变化',
+          blindspots: '- 容易把别人的需要放在自己前面，长期消耗却不表达<br>- 不擅长拒绝，承担了过多本不属于自己的事<br>- 对变化和模糊局面耐受度低，容易在需要灵活调整时卡住<br>- 不直接表达需求，期待别人“应该能感觉到”，落空后默默受伤',
+          pref: {
+            E_I: '内倾感觉（Si）<br>你的认知姿态是回望式的，调取具体经验和细节。你对人和事的记忆很具体，这让你体贴到位，也让你对变化有本能的保留。',
+            S_N: '外倾情感（Fe）<br>你的关心向外投射且具体：记住对方的需要、把实际的事做好。它让你有很强的照顾力，也让你容易过度承担。',
+            T_F: '内倾思考（Ti）<br>你心里有一套“应该怎样”的框架，冲突时通常不直接争论，而是自己多做一些。',
+            J_P: '外倾直觉（Ne）<br>你对突然的变化和模糊局面耐受度较低。发展它不是要你变成冒险家，而是学会在照顾别人的同时，也给自己的需要留一扇窗。'
+          },
+          career: {
+            position: '你的职业驱动力是“把事做好、把人照顾好，并得到稳定的认可”。你需要职责清晰、关系稳定、付出能被看见的环境。需要高频竞争或规则多变的工作，会持续消耗你。',
+            environment: '- 职责清晰、关系稳定、节奏可预期<br>- 付出能被看见和认可，而非只被当作理所当然<br>- 有真实的人际互动，能帮到具体的人<br>- 允许你按自己的标准把事情做细',
+            path: '- 早期：在行政、教育、医护、客服、人力资源等方向建立“靠谱、贴心”的口碑<br>- 中期：转向需要细致照顾和协调的角色，如主管、协调人、支持型管理，核心挑战是学会拒绝和设定边界<br>- 长期：成为某个领域的稳定支持者或团队黏合剂，拥有被信任的位置',
+            caution: '- 高频竞争、以淘汰为核心的文化——你会持续消耗<br>- 职责边界模糊、什么都要你兜底的岗位<br>- 付出不被看见、只被当作理所当然的环境',
+            explore: '教育、医护、行政/后勤、人力资源、客户关系维护、社工、图书/档案管理、支持型协调岗位。'
+          },
+          love: {
+            advantage: '你的体贴是具体的：你记得伴侣的需要，把日常照顾好，让关系有稳定的温度。你不轻易承诺，但承诺了就认真履行。对重视安全感和被照顾的伴侣，你能提供很踏实的依靠。',
+            caution: '- 你容易把伴侣的需要放在自己前面，长期消耗却不表达<br>- 你不擅长拒绝，可能承担了过多本不属于你的事<br>- 你不直接表达需求，期待对方“应该能感觉到”，落空后默默受伤<br>- 变化和意外会让你不安，伴侣的即兴提议可能让你焦虑却不说'
+          },
+          growth: {
+            direction: '学会把自己的需要放到和别人的需要同等的位置。你的体贴很珍贵，但不该以耗尽自己为代价。同时练习在变化面前表达不安，而不是独自消化。练习表达自己的需要，而不是只照顾对方。',
+            problems: '- 因不拒绝而承担过多，直到突然耗竭<br>- 因不表达需求而被忽视，然后积累委屈<br>- 在组织中因“太顾着别人”而被不断加码',
+            solutions: '你的体贴和可靠是稀缺资源。要发挥它而不被消耗，关键是设定边界——把“我能帮的”和“不该我承担的”分开。你的付出只有在可持续的前提下，才能真正长久地帮到别人。',
+            leverage: '你的体贴和可靠是稀缺资源。要发挥它而不被消耗，关键是设定边界——把“我能帮的”和“不该我承担的”分开。你的付出只有在可持续的前提下，才能真正长久地帮到别人。'
+          }
+        },
+        ESTJ: {
+          name: '总经理', rarity: '8.7%', famous: '亨利·福特、希拉里·克林顿', bestMatch: ['ISFP', 'ISTP'],
+          tagline: '组织力 · 执行力 · 标准',
+          tags: ['组织力', '执行力', '标准'],
+          overview: '把混乱标准化，把目标落到实处。',
+          traits: '思维模式<br>你习惯先判断“这件事该怎么组织、谁来负责、按什么标准完成”。你的判断建立在事实、规则和可衡量的结果上，而不是凭感觉。<br><br>你的经验参照<br>你重视验证过的方法和既有经验，判断“按什么流程做最稳妥”。这让你可靠，也让你对新方法有本能的保留。<br><br>你的方向感<br>你心里有一个关于“事情该往哪走”的图景，并善于把它变成可执行的安排。<br><br>你的短板<br>你对他人深层的情感需求感知较弱。你可能觉得“把事做好就行了”，忽略了过程中的感受，直到关系出问题才意识到。',
+          strengths: '- 能把混乱的局面组织起来，明确分工和标准<br>- 执行力强，说了就推动，不拖泥带水<br>- 对规则和流程有很强的把控力，能守住底线<br>- 在压力下能承担决策责任，不回避',
+          blindspots: '- 对他人的情绪和感受感知较弱，可能无意中压伤人<br>- 容易觉得“别人做不如自己做”，授权困难<br>- 对变化和新方法有本能的保留，可能错过更优解<br>- 说话直接，在需要委婉的场合容易造成摩擦',
+          pref: {
+            E_I: '外倾思考（Te）<br>你的认知是外部结果导向的。判断标准极其务实：能不能组织起来、能不能按标准交付。这让你执行力强，也让你容易忽略过程中的人。',
+            S_N: '内倾感觉（Si）<br>你重视验证过的方法和既有经验，这让你可靠，也让你对新方法有本能的保留。',
+            T_F: '外倾直觉（Ne）<br>你心里有一个关于“事情该往哪走”的图景，并善于把它变成可执行的安排。',
+            J_P: '内倾情感（Fi）<br>你对他人深层的情感需求感知较弱。发展它不是要你变得多愁善感，而是学会在推动事情之前，先确认人的状态——这会让你的推动更有效，而不是更慢。'
+          },
+          career: {
+            position: '你的职业驱动力是“把事组织好、推动到位、守住标准”。你需要职责清晰、有决策权、结果可衡量的环境。规则混乱、推诿扯皮的组织，会持续消耗你。',
+            environment: '- 职责清晰、标准明确、结果可衡量<br>- 有实际的管理权和决策空间<br>- 节奏较快、奖励执行力<br>- 允许你按规则把事推动到位',
+            path: '- 早期：在运营、销售管理、项目管理、行政等方向建立“能扛事”的口碑<br>- 中期：转向管理岗位，核心挑战是从“自己推动”到“通过他人达成目标”，学会授权和倾听<br>- 长期：成为组织的中坚管理者或运营负责人，拥有定义标准和流程的权力',
+            caution: '- 决策链冗长、以“共识”为名拖延的组织<br>- 职责边界模糊、推诿扯皮的文化<br>- 头衔好听但没有实际管理权的岗位',
+            explore: '运营管理、销售管理、项目管理、行政管理、生产/质量管理、公共事务、团队管理类岗位。'
+          },
+          love: {
+            advantage: '你提供的是稳定和担当：把关系里的实际问题处理好，为共同的未来做安排。你不玩暧昧，态度明确，对重视安全感和实际行动的伴侣，你是可靠的依靠。',
+            caution: '- 你可能用“把事安排好”代替情感表达，伴侣可能感到被安排而非被理解<br>- 你的直接和效率逻辑，在伴侣只需要被安慰时会造成伤害<br>- 你容易忽略伴侣的细腻感受，直到关系出问题才意识到<br>- 冲突时你可能用道理和标准压过对方，伴侣感到被压制而非被听见'
+          },
+          growth: {
+            direction: '在推动事情的同时，学会感知过程中的人。效率不是唯一标准，人的感受不是需要被处理的故障。同时给新方法留一点尝试空间，不是所有事都必须按老规矩来。练习在安排事情之前，先问一句“你感觉怎么样”。',
+            problems: '- 因说话直接、推进过快而树敌，被评价为“不近人情”<br>- 在亲密关系中长期忽略情感维度，直到关系出问题<br>- 因不愿变通被视为固执，在需要灵活调整的场合失分',
+            solutions: '你的组织力和执行力是稀缺资源。要发挥它而不造成附带伤害，关键是学会“用别人能接受的方式推动”——说出安排之后，刻意停顿，问“你们怎么看”，并且真的听完。你的决断力配上对他人节奏的尊重，才能从“能干的人”变成“让人愿意跟随的人”。',
+            leverage: '你的组织力和执行力是稀缺资源。要发挥它而不造成附带伤害，关键是学会“用别人能接受的方式推动”——说出安排之后，刻意停顿，问“你们怎么看”，并且真的听完。你的决断力配上对他人节奏的尊重，才能从“能干的人”变成“让人愿意跟随的人”。'
+          }
+        },
+        ESFJ: {
+          name: '执政官', rarity: '12.3%', famous: '泰勒·斯威夫特、比尔·克林顿', bestMatch: ['ISFP', 'ISTP'],
+          tagline: '热心 · 协调 · 归属',
+          tags: ['热心', '协调', '归属'],
+          overview: '和气不是妥协，是让大家都好过。',
+          traits: '思维模式<br>你习惯先感知“这个群体里每个人的状态怎样、需要什么”，然后自然地想把它照顾好、协调好。他人的认可和关系的和谐对你来说是很真实的动力。<br><br>你的经验参照<br>你重视具体的经验和细节，记得谁喜欢什么、上次怎么安排的。这让你照顾得周到，也让你对变化有本能的保留。<br><br>你的社交感知<br>你对群体氛围有很强的感知和调节能力，知道什么时候该张罗、什么时候该安抚。<br><br>你的短板<br>你对自己的独立判断关注不足。压力大时，你可能过度依赖别人的评价来确认“我做得好不好”。',
+          strengths: '- 能敏锐感知群体中每个人的状态，并主动照顾<br>- 善于协调关系、营造归属感<br>- 记得细节，能把关心落到具体的事上<br>- 有组织力和热心，能让一群人感到被照顾',
+          blindspots: '- 容易过度承担他人的情绪和期待，长期消耗<br>- 对外部认可依赖较强，压力大时容易自我怀疑<br>- 对冲突有回避倾向，宁愿自己调整也不愿让别人不舒服<br>- 容易忽略自己的真实需求，把“被需要”当作存在感来源',
+          pref: {
+            E_I: '外倾情感（Fe）<br>你的关注向外投射，他人的认可和关系的和谐对你是很真实的动力。它让你有很强的照顾力和协调力，也让你容易过度承担。',
+            S_N: '内倾感觉（Si）<br>你重视具体的经验和细节，记得谁喜欢什么、上次怎么安排。这让你照顾得周到，也让你对变化有本能的保留。',
+            T_F: '外倾直觉（Ne）<br>你对群体氛围有很强的感知和调节能力，知道什么时候该张罗、什么时候该安抚。',
+            J_P: '内倾思考（Ti）<br>你对自己的独立判断关注不足。压力大时，你可能过度依赖别人的评价来确认“我做得好不好”。发展它不是要你变得冷漠，而是学会在照顾别人之前，先确认自己的判断和需要。'
+          },
+          career: {
+            position: '你的职业驱动力是“照顾好人、协调好关系、让大家有归属感”。你需要有真实人际互动、关系稳定、付出能被认可的环境。高度孤立或纯技术的工作，会持续消耗你。',
+            environment: '- 有真实的人际互动和关系维护空间<br>- 关系稳定、氛围和谐、付出能被看见<br>- 允许你协调、张罗、照顾人<br>- 评价标准包含“对人的影响”，而非只看硬指标',
+            path: '- 早期：在人力资源、行政、教育、客服、活动运营等方向积累“把人照顾好”的口碑<br>- 中期：转向需要协调和关系维护的角色，如主管、协调人、客户关系负责人，核心挑战是学会设定边界<br>- 长期：成为团队的关系黏合剂或服务型管理者，拥有被信任的位置',
+            caution: '- 高度孤立、缺乏人际互动的岗位——你会感到缺乏意义<br>- 竞争激烈、以淘汰为核心的文化——你会持续消耗<br>- 职责边界模糊、什么都要你兜底的岗位',
+            explore: '人力资源、行政管理、教育、客户关系、活动/社群运营、医护、公关协调、服务型管理岗位。'
+          },
+          love: {
+            advantage: '你的关心是具体而主动的：你记得伴侣的需要，把日常照顾好，让关系有温度。你重视和谐与归属，愿意为关系投入心力。对重视被照顾和稳定陪伴的伴侣，你能提供很踏实的安全感。',
+            caution: '- 你容易过度承担伴侣的情绪和期待，长期消耗<br>- 你可能忽略自己的真实需求，把“对方需要我”当作关系的主要支点<br>- 对冲突有回避倾向，宁愿自己调整也不愿让对方不舒服<br>- 对外部认可依赖较强，伴侣的评价可能过度影响你的自我感受'
+          },
+          growth: {
+            direction: '学会把关注从“别人需要什么”部分转向“我自己怎么判断”。减少对外部认可的依赖，接受不是所有关系都需要你负责。同时练习在冲突中表达立场，而不是回避。练习表达自己的需求，而不是只照顾对方。',
+            problems: '- 因过度承担他人情绪而突然耗竭<br>- 在组织中因“太顾着关系”被评价为不够果断<br>- 长期忽略自己需求后，出现委屈和意义感危机',
+            solutions: '你的热心和协调力是稀缺资源。要发挥它而不被消耗，关键是设定边界——把“我能照顾的”和“不该我承担的”分开。你的关心只有在可持续的前提下，才能真正长久地温暖别人。',
+            leverage: '你的热心和协调力是稀缺资源。要发挥它而不被消耗，关键是设定边界——把“我能照顾的”和“不该我承担的”分开。你的关心只有在可持续的前提下，才能真正长久地温暖别人。'
+          }
+        },
+        ISTP: {
+          name: '鉴赏家', rarity: '5.4%', famous: '克林特·伊斯特伍德、汤姆·克鲁斯', bestMatch: ['ESFJ', 'ESTJ'],
+          tagline: '动手能力 · 冷静务实 · 独立灵活',
+          tags: ['动手能力', '冷静务实', '独立灵活'],
+          overview: '先动手诊断，原理自然会说话。',
+          traits: '思维模式<br>你习惯先分析“这个东西/这件事到底怎么运作、哪里可能出问题”。你的判断来自自己动手验证过的逻辑，而不是别人告诉你的结论。<br><br>行动方式<br>你不满足于分析，你要上手试。你对工具、机械、身体性的操作有天然的亲和力，通过“做”来理解事物。<br><br>你的经验参照<br>你心里存着大量具体操作经验，遇到类似情况会调取之前的做法。这让你在实操中高效，也让你对没试过的方法保持观察态度。<br><br>你的短板<br>你对表达情感、维持长期关系中的情感维护关注较少。你可能觉得“没事就行了”，忽略了别人需要被明确回应的部分。',
+          strengths: '- 动手能力强，能通过实际操作快速理解事物<br>- 在突发状况下能保持冷静，务实解决问题<br>- 独立性强，不需要外部认可也能持续工作<br>- 对工具、机械、技术细节有天然的敏感度',
+          blindspots: '- 情感表达少，身边的人可能不确定你怎么想<br>- 对长期承诺和情感维护关注不足，关系容易因“没回应”而疏远<br>- 不喜欢被规则约束，在需要遵守流程的场合容易摩擦<br>- 容易沉浸在自己的事里，忽略他人的需要',
+          pref: {
+            E_I: '内倾思考（Ti）<br>你的判断来自自己动手验证过的逻辑，而不是别人告诉你的结论。它让你务实精准，也让你对“没验证过”的说法保持距离。',
+            S_N: '外倾感觉（Se）<br>你通过“做”来理解事物，对工具、机械、身体性操作有天然的亲和力。它让你动手能力强，也让你对抽象空谈缺乏耐心。',
+            T_F: '内倾直觉（Ni）<br>你心里存着大量具体操作经验，遇到类似情况会调取之前的做法。',
+            J_P: '外倾情感（Fe）<br>你对表达情感、维护长期关系中的情感部分关注较少。发展它不是要你变成社交达人，而是学会在关键关系里主动回应——这会让你的独立更有支撑，而不是更孤独。'
+          },
+          career: {
+            position: '你的职业驱动力是“解决具体问题、动手把东西弄明白”。你需要有相当自主性、能实际操作、不被过度流程约束的环境。纯会议、纯汇报的工作会持续消耗你。',
+            environment: '- 有实际操作和动手解决问题的空间<br>- 自主性强，不被过度流程和汇报约束<br>- 问题具体、可验证，而非抽象空谈<br>- 允许你按自己的方式把事做成',
+            path: '- 早期：在技术、工程、维修、操作类岗位积累“动手能解决”的口碑<br>- 中期：转向需要技术判断和独立处理的角色，如技术专家、现场负责人，核心挑战是学会表达和协作<br>- 长期：成为某个技术领域的实操专家或独立技术顾问',
+            caution: '- 以会议和汇报为主、缺乏实际操作的工作<br>- 流程僵化、不允许自主处理的组织<br>- 需要高频情感劳动和社交表演的岗位',
+            explore: '工程技术、机械/电子维修、软件开发（偏底层/系统）、数据分析、现场操作类岗位、安全/应急、独立技术顾问。'
+          },
+          love: {
+            advantage: '你能在实际层面解决问题，不玩虚的。你给伴侣空间，不控制、不粘人。遇到突发状况时你能保持冷静，是关系里的稳定器。对重视独立和实际行动的伴侣，你是可靠的伙伴。',
+            caution: '- 你情感表达少，伴侣可能长期不确定你怎么想<br>- 你对情感维护关注不足，关系可能因“没回应”而疏远<br>- 你不喜欢被约束，伴侣可能感到你在关系中“留了一扇门”<br>- 冲突时你可能选择沉默或走开，伴侣感到被关闭在外'
+          },
+          growth: {
+            direction: '在保持独立的同时，学会在关键关系中主动回应。你的沉默在别人眼里可能被读成不在乎。同时练习在需要协作的场合把想法说出来，而不是自己做完就走。练习把“我在意你”说出口，而不是只用行动表达。',
+            problems: '- 因不表达而被认为冷漠，尽管你心里是在意的<br>- 因不喜欢流程约束而在组织中摩擦<br>- 在亲密关系中因“没回应”而伤害伴侣，自己觉得委屈',
+            solutions: '你的动手能力和冷静是稀缺资源。要发挥它，关键是找到能让你持续实操、同时不需要过度社交的场域。同时有意识地在一两个重要关系里主动回应——这不会削弱你的独立，反而会让你的独立更有支撑。',
+            leverage: '你的动手能力和冷静是稀缺资源。要发挥它，关键是找到能让你持续实操、同时不需要过度社交的场域。同时有意识地在一两个重要关系里主动回应——这不会削弱你的独立，反而会让你的独立更有支撑。'
+          }
+        },
+        ISFP: {
+          name: '探险家', rarity: '8.8%', famous: '迈克尔·杰克逊、鲍勃·迪伦', bestMatch: ['ENFJ', 'ESFJ'],
+          tagline: '真实感受 · 审美敏感 · 温和独立',
+          tags: ['真实感受', '审美敏感', '温和独立'],
+          overview: '感受当下，用选择表达我是谁。',
+          traits: '思维模式<br>你习惯先感受“这件事对我来说意味着什么、对不对”。你的判断来自内在的价值和感受，而不是外部规则或效率。<br><br>你的感知方式<br>你对当下的环境、氛围、美有很强的感受力。你通过感官和体验来理解世界，而不是通过抽象分析。<br><br>你的经验参照<br>你心里存着具体的感受记忆，某些场景、味道、画面会留下很深的印象。<br><br>你的短板<br>在需要快速组织语言、当场表达立场、做长远规划的场合，你容易卡住或回避。不是没有想法，是想法太内在、太个人化。',
+          strengths: '- 对美、氛围、他人的真实感受有很强的敏感度<br>- 忠于自己的价值，不轻易被外部标准裹挟<br>- 温和不争，但内心有坚定的底线<br>- 能在当下投入，把事情做得有质感',
+          blindspots: '- 在需要快速表达、做长远规划的场合容易卡住<br>- 对抽象目标和遥远计划缺乏动力，容易拖延<br>- 容易把情绪内化，受伤后不表达，独自消化<br>- 对冲突有回避倾向，宁愿自己退让也不愿正面处理',
+          pref: {
+            E_I: '内倾情感（Fi）<br>你的判断来自内在的价值和感受，而不是外部规则或效率。它让你真实坚定，也让你在需要快速表达时容易卡住。',
+            S_N: '外倾感觉（Se）<br>你对当下的环境、氛围、美有很强的感受力，通过感官和体验来理解世界。',
+            T_F: '内倾直觉（Ni）<br>你心里存着具体的感受记忆，某些场景、味道、画面会留下很深的印象。',
+            J_P: '外倾思考（Te）<br>在需要快速组织语言、做长远规划的场合，你容易卡住或回避。发展它不是要你变成冷酷的执行者，而是学会用结构保护你的感受力。'
+          },
+          career: {
+            position: '你的职业驱动力是“做与内在感受一致、有质感、不被过度规定的事”。你需要有相当自主性、允许个人表达、氛围舒适的环境。高度竞争、强规定、纯数字导向的工作会持续消耗你。',
+            environment: '- 允许个人表达和审美判断<br>- 氛围舒适，不被过度规定和监控<br>- 工作有质感，能看到具体的成果<br>- 社交频率适中，不要求高频表演性互动',
+            path: '- 早期：在设计、手工艺、艺术、教育、服务等方向积累“把感受变成作品/服务”的经验<br>- 中期：找到能承接你审美和感受力的渠道，同时刻意练习结构和截止日期<br>- 长期：独立创作者、手艺人、设计/艺术方向，或在组织中保留“表达者”角色',
+            caution: '- 高度竞争、以淘汰为核心的文化<br>- 强规定、缺乏个人表达空间的岗位<br>- 需要大量即时决策和公开表达的岗位',
+            explore: '设计、手工艺、插画/艺术、摄影、教育、美容/健康服务、内容创作、用户研究（偏体验方向）。'
+          },
+          love: {
+            advantage: '你重视真实的情感联结，能敏锐感知伴侣的状态。你不控制、不评判，给伴侣做自己的空间。对重视真实和被接纳的伴侣，你能提供一种“被温柔看见”的体验。',
+            caution: '- 你容易把情绪内化，受伤后不表达，伴侣可能不知道发生了什么<br>- 你对长远规划和具体事务缺乏动力，伴侣可能感到关系缺少方向<br>- 冲突时你倾向退让或回避，问题可能积累<br>- 你对“真实”的高要求可能让你对伴侣的普通缺点过度敏感'
+          },
+          growth: {
+            direction: '把你的内在感受与外部现实连接。感受只有被表达出来才有价值。刻意发展外倾思考：设小目标、用截止日期约束自己、接受“完成比完美重要”。练习在受伤时及时表达，而不是等到积累到无法承受。',
+            problems: '- 因不表达需求而被忽视，然后积累委屈<br>- 因缺乏规划被贴上“不靠谱”标签<br>- 在冲突中回避，直到关系无法挽回',
+            solutions: '你的感受力和审美是稀缺资源。找到一个能承接它们的渠道——创作、设计、一对一深度沟通。同时找一个互补的执行伙伴，帮你把感受落地。这不是妥协，是让世界看到你内在世界的方式。',
+            leverage: '你的感受力和审美是稀缺资源。找到一个能承接它们的渠道——创作、设计、一对一深度沟通。同时找一个互补的执行伙伴，帮你把感受落地。这不是妥协，是让世界看到你内在世界的方式。'
+          }
+        },
+        ESTP: {
+          name: '企业家', rarity: '4.3%', famous: '欧内斯特·海明威、麦当娜', bestMatch: ['ISFJ', 'ISTJ'],
+          tagline: '行动力 · 现场应变 · 务实直接',
+          tags: ['行动力', '现场应变', '务实直接'],
+          overview: '机会在眼前，先抓住再调整。',
+          traits: '思维模式<br>你习惯先感知当下发生了什么、机会在哪里，然后快速行动。你的判断来自实际验证过的逻辑，而不是抽象推演。<br><br>行动方式<br>你不满足于分析，你要边做边看。你在现场、在变化中、在压力下比在稳定中更自如。<br><br>你的社交感知<br>你对群体氛围有较好的感知和影响力，知道怎么把气氛带起来、怎么说服人。<br><br>你的短板<br>你对长期规划、细节维护、按部就班的流程耐受度较低。你容易忽略“这件事三个月后会怎样”，也容易在需要持续维护的事上失去耐心。',
+          strengths: '- 行动力强，看到机会能快速上手<br>- 在现场和突发状况中能保持冷静、灵活应变<br>- 务实直接，不绕弯子，能推动事情发生<br>- 对风险和变化有较高的耐受度',
+          blindspots: '- 对长期规划和细节维护耐受度低，容易忽略远期后果<br>- 说话直接，在需要委婉的场合容易造成摩擦<br>- 容易追求即时刺激，对需要持续投入的事失去耐心<br>- 对他人深层的情感需求感知较弱',
+          pref: {
+            E_I: '外倾感觉（Se）<br>你的认知姿态是面向当下的。你感知机会、快速行动，在变化和压力中比在稳定中更自如。它让你行动力强，也让你容易忽略远期后果。',
+            S_N: '内倾思考（Ti）<br>你用内部逻辑快速检验行动方案，让你务实精准，而非盲目冲动。',
+            T_F: '外倾情感（Fe）<br>你对群体氛围有较好的感知和影响力，知道怎么把气氛带起来、怎么说服人。',
+            J_P: '内倾直觉（Ni）<br>你对长期规划和远期后果的关注较弱。发展它不是要你变成战略家，而是学会在做之前问一句“三个月后会怎样”——这会让你的行动力走得更远。'
+          },
+          career: {
+            position: '你的职业驱动力是“在变化中抓住机会、快速行动、看到实际结果”。你需要节奏快、有现场感、奖励行动力的环境。高度重复、流程僵化的工作会持续消耗你。',
+            environment: '- 节奏快、有变化、有现场感<br>- 奖励行动力和结果，而非只奖励流程服从<br>- 有实际的人际互动和谈判空间<br>- 允许你边做边调整，而非先写三份报告',
+            path: '- 早期：在销售、商务、运营、创业等方向积累“能拿结果”的口碑<br>- 中期：转向需要开拓和现场决策的角色，如销售负责人、商务拓展、创业者，核心挑战是学会做长期规划<br>- 长期：成为某个领域的开拓者或业务负责人，拥有定义打法的权力',
+            caution: '- 高度重复、流程固定、缺乏变化的工作<br>- 需要长期坐班、纯案头分析、缺乏现场感的岗位<br>- 决策链冗长、以“共识”为名拖延的组织',
+            explore: '销售/商务拓展、创业、运营、市场开拓、危机处理、活动策划、体育/户外相关、谈判类岗位。'
+          },
+          love: {
+            advantage: '你能给关系带来活力和行动力：说走就走、遇到问题直接解决、不拖泥带水。你不玩暧昧，态度明确。对重视真实和行动的伴侣，你是很有感染力的存在。',
+            caution: '- 你对长期规划和细节维护耐受度低，伴侣可能感到关系缺少稳定感<br>- 你说话直接，在伴侣需要被安慰时可能造成伤害<br>- 你容易追求即时刺激，对需要持续投入的深层问题缺乏耐心<br>- 冲突时你可能反应强烈，伴侣感到被压过而非被听见'
+          },
+          growth: {
+            direction: '在保持行动力的同时，学会为长期留一点空间。不是所有事都能边做边调，有些决定需要先想清楚后果。同时练习在关键关系中放慢节奏，听到对方真正在说什么。练习在做之前先想一步“这三个月后会怎样”。',
+            problems: '- 因忽略远期后果而在职业或财务上踩坑<br>- 因说话直接而树敌，被评价为“不近人情”<br>- 在亲密关系中因缺乏持续维护而让伴侣失望',
+            solutions: '你的行动力和现场应变是稀缺资源。要发挥它而不踩坑，关键是找到一个能帮你补长期视角的搭档或顾问，同时学会在关键决定前停顿一下。你的行动力配上一点长期视角，会从“能冲”变成“能持续赢”。',
+            leverage: '你的行动力和现场应变是稀缺资源。要发挥它而不踩坑，关键是找到一个能帮你补长期视角的搭档或顾问，同时学会在关键决定前停顿一下。你的行动力配上一点长期视角，会从“能冲”变成“能持续赢”。'
+          }
+        },
+        ESFP: {
+          name: '表演者', rarity: '8.5%', famous: '玛丽莲·梦露、埃尔顿·约翰', bestMatch: ['ISFJ', 'ISTJ'],
+          tagline: '热情感染力 · 当下体验 · 真实表达',
+          tags: ['热情感染力', '当下体验', '真实表达'],
+          overview: '把此刻活成高光，让气氛先暖起来。',
+          traits: '思维模式<br>你习惯先感受当下发生了什么、在场的人状态怎样，然后自然地回应和带动。你的判断来自真实的感受和体验，而不是抽象推演。<br><br>你的价值方式<br>你重视真实和快乐，不喜欢表演性的、沉重的东西。你的选择来自内在的感受，而不是外部规则。<br><br>你的社交感知<br>你对群体氛围有很强的感知和带动能力，知道怎么让人放松、开心。<br><br>你的短板<br>你对长期规划、细节维护、按部就班的流程耐受度较低。你容易忽略“这件事以后会怎样”，也容易在需要持续维护的事上失去耐心。',
+          strengths: '- 热情有感染力，能让人放松、开心<br>- 对当下的体验和他人的状态有很强的感知<br>- 真实直接，不装、不绕弯子<br>- 能在现场和人际互动中灵活应变',
+          blindspots: '- 对长期规划和细节维护耐受度低，容易忽略远期后果<br>- 容易追求即时快乐，对需要持续投入的事失去耐心<br>- 对冲突有回避倾向，宁愿转移话题也不愿正面处理<br>- 容易把情绪外化，受伤时反应明显',
+          pref: {
+            E_I: '外倾感觉（Se）<br>你的认知姿态是面向当下的。你感受现场、带动气氛，在体验和互动中比在案头中更自如。它让你感染力强，也让你容易忽略远期后果。',
+            S_N: '内倾情感（Fi）<br>你重视真实和快乐，不喜欢表演性的、沉重的东西。你的选择来自内在感受，而非外部规则。',
+            T_F: '外倾情感（Fe）<br>你对群体氛围有很强的感知和带动能力，知道怎么让人放松、开心。',
+            J_P: '内倾直觉（Ni）<br>你对长期规划和远期后果的关注较弱。发展它不是要你变成战略家，而是学会在享受当下的同时，问一句“以后会怎样”——这会让你的快乐走得更远。'
+          },
+          career: {
+            position: '你的职业驱动力是“做有体验感、能和人互动、能看到即时反馈的事”。你需要节奏有变化、氛围轻松、有真实人际互动的环境。高度孤立、纯案头、长期无反馈的工作会持续消耗你。',
+            environment: '- 有真实的人际互动和即时反馈<br>- 氛围轻松、有变化、不压抑<br>- 允许你发挥感染力和现场应变<br>- 能看到具体成果，而非长期无反馈的案头工作',
+            path: '- 早期：在销售、服务、活动、教育、内容、演艺等方向积累“能带动人”的口碑<br>- 中期：转向需要感染力和现场表现的角色，如活动负责人、客户关系、内容主理，核心挑战是学会做长期规划<br>- 长期：成为某个领域的体验创造者或人际连接者',
+            caution: '- 高度孤立、纯案头、缺乏人际互动的工作<br>- 流程僵化、氛围压抑的组织<br>- 需要长期规划、缺乏即时反馈的岗位',
+            explore: '销售/客户关系、活动策划、教育培训、内容创作、演艺/主持、服务行业、社群运营、体验设计。'
+          },
+          love: {
+            advantage: '你能给关系带来快乐和活力：和你在一起不无聊，你会主动制造体验、表达喜欢。你对伴侣的状态很敏感，能及时回应。对重视真实和快乐的伴侣，你是很有感染力的存在。',
+            caution: '- 你对长期规划和细节维护耐受度低，伴侣可能感到关系缺少稳定感<br>- 你容易追求即时快乐，对需要持续投入的深层问题缺乏耐心<br>- 冲突时你倾向转移话题或回避，问题可能积累<br>- 情绪外化明显，冲突时反应强烈，虽然恢复也快'
+          },
+          growth: {
+            direction: '在保持热情的同时，学会为长期留一点空间。不是所有事都能靠当下感受决定，有些选择需要先想一步。同时练习在冲突中留在场，而不是用转移话题来回避。练习在快乐之外，也为关系做一些“不刺激但重要”的维护。',
+            problems: '- 因忽略远期后果而在职业或财务上踩坑<br>- 因热情转移太快而被认为不够投入<br>- 用快乐回避需要持续面对的深层问题',
+            solutions: '你的感染力和当下体验力是稀缺资源。要发挥它而不踩坑，关键是找到一个能帮你补长期视角的搭档，同时学会在关键决定前停顿一下。你的热情配上一点持续力，会从“让人开心的人”变成“让人愿意长期跟随的人”。',
+            leverage: '你的感染力和当下体验力是稀缺资源。要发挥它而不踩坑，关键是找到一个能帮你补长期视角的搭档，同时学会在关键决定前停顿一下。你的热情配上一点持续力，会从“让人开心的人”变成“让人愿意长期跟随的人”。'
+          }
+        }
+      };
+
+      // ==================== 人格本地图片映射（报告页专用） ====================
+      const TYPE_IMAGES = {
+        ENTJ: 'q_entj.png',
+        INTJ: 'q_intj.png',
+        ENTP: 'q_entp.png',
+        INTP: 'q_intp.png',
+        INFJ: 'q_infj.png',
+        ENFJ: 'q_enfj.png',
+        INFP: 'q_infp.png',
+        ENFP: 'q_enfp.png',
+        ESTJ: 'q_estj.png',
+        ESFJ: 'q_esfj.png',
+        ISTJ: 'q_istj.png',
+        ISFJ: 'q_isfg.png', 
+        ESTP: 'q_estp.png',
+        ISTP: 'q_istp.png',
+        ESFP: 'q_esfp.png',
+        ISFP: 'q_isfp.png'
+      };
+
+      // ==================== 人格卡弹窗图片映射 ====================
+      const TYPE_CARD_IMAGES = {
+        ENTJ: 'k_entj.png',
+        INTJ: 'k_intj.png',
+        ENTP: 'k_entp.png',
+        INTP: 'k_intp.png',
+        INFJ: 'k_infj.png',
+        ENFJ: 'k_enfj.png',
+        INFP: 'k_infp.png',
+        ENFP: 'k_enfp.png',
+        ESTJ: 'k_estj.png',
+        ESFJ: 'k_esfj.png',
+        ISTJ: 'k_istj.png',
+        ISFJ: 'k_isfg.png',
+        ESTP: 'k_estp.png',
+        ISTP: 'k_istp.png',
+        ESFP: 'k_esfp.png',
+        ISFP: 'k_isfp.png'
+      };
+
+      // ==================== 状态管理 ====================
+      let state = {
+        version: null,
+        questions: [],
+        answers: [],
+        currentIndex: 0,
+        scores: null,
+        type: null
+      };
+
+      // ==================== DOM 引用 ====================
+      const pageHome = document.getElementById('page-home');
+      const pageQuiz = document.getElementById('page-quiz');
+      const pageReport = document.getElementById('page-report');
+      const pageRecords = document.getElementById('page-records'); // 新增
+      
+      const versionCards = document.querySelectorAll('.version-card');
+      const btnStart = document.getElementById('btnStart');
+      const progressVersion = document.getElementById('progressVersion');
+      const progressCount = document.getElementById('progressCount');
+      const progressFill = document.getElementById('progressFill');
+      const questionIndex = document.getElementById('questionIndex');
+      const questionText = document.getElementById('questionText');
+      const optionDescriptions = document.getElementById('optionDescriptions');
+      const scaleDotsRow = document.getElementById('scaleDotsRow');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const reportContent = document.getElementById('reportContent');
+      
+      const fixedBottomBar = document.getElementById('fixedBottomBar');
+      const btnFixedGenerate = document.getElementById('btnFixedGenerate');
+      const btnRetest = document.getElementById('btnRetest');
+
+      // 模态框引用
+      const cardModal = document.getElementById('cardModal');
+      const btnCloseModal = document.getElementById('btnCloseModal');
+      const cardDesignArea = document.getElementById('cardDesignArea');
+      const cardImage = document.getElementById('cardImage');
+      const btnSaveCard = document.getElementById('btnSaveCard');
+
+      // ==================== 页面切换 ====================
+      function showPage(page) {
+        [pageHome, pageQuiz, pageReport, pageRecords].forEach(p => p.classList.add('hidden'));
+        page.classList.remove('hidden');
+        
+        if (page === pageReport) {
+          fixedBottomBar.classList.remove('hidden');
+        } else {
+          fixedBottomBar.classList.add('hidden');
+        }
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      // ==================== 版本选择 ====================
+      versionCards.forEach(card => {
+        card.addEventListener('click', () => {
+          const version = card.dataset.version;
+          versionCards.forEach(c => c.classList.remove('selected'));
+          card.classList.add('selected');
+          state.version = version;
+          btnStart.disabled = false;
+          btnStart.textContent = `开始${VERSIONS[version].name}测试 · ${VERSIONS[version].count}题`;
+        });
+      });
+
+      // ==================== 开始测试 ====================
+      btnStart.addEventListener('click', () => {
+        if (!state.version) return;
+        const versionData = VERSIONS[state.version];
+        state.questions = versionData.questions;
+        state.answers = new Array(versionData.count).fill(null);
+        state.currentIndex = 0;
+        state.scores = null;
+        state.type = null;
+
+        progressVersion.textContent = versionData.name;
+        showPage(pageQuiz);
+        renderQuestion();
+      });
+
+      // ==================== 渲染题目 ====================
+      function renderQuestion() {
+        const q = state.questions[state.currentIndex];
+        const total = state.questions.length;
+        const idx = state.currentIndex;
+
+        progressCount.textContent = `${idx + 1} / ${total}`;
+        progressFill.style.width = `${((idx + 1) / total) * 100}%`;
+
+        questionIndex.textContent = `第 ${idx + 1} 题`;
+        questionText.textContent = q.q;
+
+        optionDescriptions.innerHTML = `
+          <div class="option-desc-row"><span class="label label-a">A:</span>${q.options[0].text}</div>
+          <div class="option-desc-row"><span class="label label-b">B:</span>${q.options[1].text}</div>
+        `;
+
+        scaleDotsRow.innerHTML = `
+          <div class="scale-dot a-side" data-option="0" data-intensity="3"></div>
+          <div class="scale-dot a-side" data-option="0" data-intensity="2"></div>
+          <div class="scale-dot a-side" data-option="0" data-intensity="1"></div>
+          <div class="scale-dot b-side" data-option="1" data-intensity="1"></div>
+          <div class="scale-dot b-side" data-option="1" data-intensity="2"></div>
+          <div class="scale-dot b-side" data-option="1" data-intensity="3"></div>
+        `;
+
+        const currentAnswer = state.answers[idx];
+        if (currentAnswer) {
+          const dots = scaleDotsRow.querySelectorAll('.scale-dot');
+          dots.forEach(dot => {
+            const opt = parseInt(dot.dataset.option);
+            const intensity = parseInt(dot.dataset.intensity);
+            if (opt === currentAnswer.optionIndex && intensity === currentAnswer.intensity) {
+              dot.classList.add('selected');
+            }
+          });
+        }
+
+        scaleDotsRow.querySelectorAll('.scale-dot').forEach(dot => {
+          dot.addEventListener('click', () => {
+            const opt = parseInt(dot.dataset.option);
+            const intensity = parseInt(dot.dataset.intensity);
+            state.answers[idx] = { optionIndex: opt, intensity };
+
+            scaleDotsRow.querySelectorAll('.scale-dot').forEach(d => d.classList.remove('selected'));
+            dot.classList.add('selected');
+
+            btnNext.disabled = false;
+
+            if (idx < total - 1) {
+              setTimeout(() => {
+                state.currentIndex++;
+                renderQuestion();
+              }, 250);
+            } else {
+              checkAndSubmit();
+            }
+          });
+        });
+
+        btnPrev.disabled = idx === 0;
+        btnNext.textContent = idx === total - 1 ? '查看报告' : '下一题';
+        btnNext.disabled = !state.answers[idx];
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // ==================== 导航 ====================
+      btnPrev.addEventListener('click', () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          renderQuestion();
+        }
+      });
+
+      btnNext.addEventListener('click', () => {
+        const idx = state.currentIndex;
+        const total = state.questions.length;
+        if (!state.answers[idx]) return;
+        if (idx < total - 1) {
+          state.currentIndex++;
+          renderQuestion();
+        } else {
+          checkAndSubmit();
+        }
+      });
+
+      // ==================== 提交 ====================
+      function checkAndSubmit() {
+        const allAnswered = state.answers.every(a => a !== null);
+        if (!allAnswered) {
+          const firstUnanswered = state.answers.findIndex(a => a === null);
+          if (firstUnanswered !== -1) {
+            state.currentIndex = firstUnanswered;
+            renderQuestion();
+            alert('还有题目未作答，已跳转到未答题。');
+          }
+          return;
+        }
+        calculateScores();
+        showReport();
+      }
+
+      // ==================== 计算得分 ====================
+      function calculateScores() {
+        const counts = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+        const dimQuestionCount = { 'E/I': 0, 'S/N': 0, 'T/F': 0, 'J/P': 0 };
+
+        state.questions.forEach((q, idx) => {
+          const answer = state.answers[idx];
+          if (!answer) return;
+          const opt = q.options[answer.optionIndex];
+          if (counts[opt.dim] !== undefined) counts[opt.dim] += answer.intensity;
+
+          const dims = q.options.map(o => o.dim);
+          if (dims.includes('E') || dims.includes('I')) dimQuestionCount['E/I']++;
+          else if (dims.includes('S') || dims.includes('N')) dimQuestionCount['S/N']++;
+          else if (dims.includes('T') || dims.includes('F')) dimQuestionCount['T/F']++;
+          else if (dims.includes('J') || dims.includes('P')) dimQuestionCount['J/P']++;
+        });
+
+        const dimMax = {
+          'E/I': dimQuestionCount['E/I'] * 3,
+          'S/N': dimQuestionCount['S/N'] * 3,
+          'T/F': dimQuestionCount['T/F'] * 3,
+          'J/P': dimQuestionCount['J/P'] * 3
+        };
+
+        const dims = {
+          'E/I': { E: counts.E, I: counts.I, max: dimMax['E/I'] },
+          'S/N': { S: counts.S, N: counts.N, max: dimMax['S/N'] },
+          'T/F': { T: counts.T, F: counts.F, max: dimMax['T/F'] },
+          'J/P': { J: counts.J, P: counts.P, max: dimMax['J/P'] }
+        };
+
+        let type = '';
+        type += counts.E >= counts.I ? 'E' : 'I';
+        type += counts.S >= counts.N ? 'S' : 'N';
+        type += counts.T >= counts.F ? 'T' : 'F';
+        type += counts.J >= counts.P ? 'J' : 'P';
+
+        state.scores = { counts, dims, dimMax };
+        state.type = type;
+
+        // 新增：保存测试记录
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        
+        // 格式化版本名称
+        let vName = '速测版';
+        if (state.version === 'standard') vName = '专业版';
+        if (state.version === 'deep') vName = '深度版';
+
+        const newRecord = {
+          id: now.getTime().toString(),
+          type: state.type,
+          name: (TYPE_DATA[state.type] || TYPE_DATA['INTP']).name,
+          rarity: (TYPE_DATA[state.type] || TYPE_DATA['INTP']).rarity,
+          date: dateStr,
+          version: vName,
+          questionCount: VERSIONS[state.version].count,
+          scores: state.scores // 保存历史得分，用于回溯报告
+        };
+        saveRecord(newRecord);
+      }
+
+      // ==================== 显示报告 ====================
+      function showReport() {
+        const type = state.type;
+        const data = TYPE_DATA[type] || TYPE_DATA['INTP'];
+        const dims = state.scores.dims;
+
+        const dimPercent = {};
+        for (const [dimName, d] of Object.entries(dims)) {
+          const max = d.max;
+          let leftKey = dimName[0], rightKey = dimName[2];
+          const leftScore = d[leftKey] || 0;
+          const rightScore = d[rightKey] || 0;
+          const leftPct = Math.round((leftScore / max) * 100);
+          const rightPct = Math.round((rightScore / max) * 100);
+          const totalPct = leftPct + rightPct;
+          const normLeft = totalPct > 0 ? Math.round((leftPct / totalPct) * 100) : 50;
+          dimPercent[dimName] = { leftKey, rightKey, leftPct: normLeft, rightPct: 100 - normLeft };
+        }
+
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        const reportNo = `2612${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}${String(now.getTime()).slice(-6)}`;
+
+        let html = `
+          <!-- 顶部专属报告卡片 -->
+          <div class="report-hero-card">
+            <div class="tag">你的专属 MBTI 人格报告</div>
+
+            <!-- 人格图：读取本地图片并居中 -->
+            <div class="character-illustration">
+              <img src="${TYPE_IMAGES[type] || 'q_intp.png'}" alt="${type} ${data.name}">
+            </div>
+
+            <!-- 测评结果：图下居中 -->
+            <div class="result-center">
+              <div class="type-title">${type}</div>
+              <div class="type-name">${data.name}</div>
+              <div class="rare">人格稀有度 ${data.rarity}</div>
+              <div class="tags">
+                ${data.tags.map(t => `<span>${t}</span>`).join('')}
+              </div>
+            </div>
+
+            <!-- 概览区保持原样 -->
+            <div class="overview-block">
+              <h3>人格概览</h3>
+              <p>${data.overview}</p>
+            </div>
+
+            <div class="date-info">
+              <span>报告编号 ${reportNo}</span>
+              <span>生成于 ${dateStr}</span>
+            </div>
+          </div>
+
+          <!-- 目录 -->
+          <div class="toc-card">
+            <div class="toc-header">
+              <h2>报告目录</h2>
+              <span>点击跳转至章节</span>
+            </div>
+            <div class="toc-grid">
+              <a class="toc-item" href="#section-dimension"><span><span class="num">01</span>维度得分</span><span class="arrow">›</span></a>
+              <a class="toc-item" href="#section-analysis"><span><span class="num">02</span>人格分析</span><span class="arrow">›</span></a>
+              <a class="toc-item" href="#section-career"><span><span class="num">03</span>职业发展</span><span class="arrow">›</span></a>
+              <a class="toc-item" href="#section-love"><span><span class="num">04</span>亲密关系</span><span class="arrow">›</span></a>
+              <a class="toc-item" href="#section-growth"><span><span class="num">05</span>沟通成长</span><span class="arrow">›</span></a>
+              <a class="toc-item" href="#section-pref"><span><span class="num">06</span>四维偏好</span><span class="arrow">›</span></a>
+            </div>
+          </div>
+
+          <!-- 维度得分 -->
+          <div class="dimension-card" id="section-dimension">
+            <h2>测评维度得分</h2>
+        `;
+
+        for (const [dimName, dp] of Object.entries(dimPercent)) {
+          const isLeftDominant = dp.leftPct >= dp.rightPct;
+          const dominantLabel = isLeftDominant ? dp.leftKey : dp.rightKey;
+          const dominantPct = isLeftDominant ? dp.leftPct : dp.rightPct;
+
+          html += `
+            <div class="dimension-row">
+              <div class="dimension-label">
+                <span>${dp.leftKey} ${dp.leftPct}%</span>
+                <span class="pct">${dominantLabel} ${dominantPct}%</span>
+                <span>${dp.rightPct}% ${dp.rightKey}</span>
+              </div>
+              <div class="dimension-bar">
+                <div class="fill-left" style="width:${dp.leftPct}%"></div>
+                <div class="fill-right" style="width:${dp.rightPct}%"></div>
+              </div>
+            </div>
+          `;
+        }
+        html += `</div>`;
+
+        // 人格分析
+        html += `
+          <div class="detail-card" id="section-analysis">
+            <h2><span class="dot"></span>人格分析</h2>
+            <div class="sub-block">
+              <h3>🧠 核心特质</h3>
+              <p>${data.traits}</p>
+            </div>
+            <div class="sub-block">
+              <h3>✨ 优势</h3>
+              <p>${data.strengths}</p>
+            </div>
+            <div class="sub-block">
+              <h3>⚠️ 盲点</h3>
+              <p>${data.blindspots}</p>
+            </div>
+          </div>
+        `;
+
+        // 职业发展
+        html += `
+          <div class="detail-card" id="section-career">
+            <h2><span class="dot"></span>职业发展建议</h2>
+            <div class="sub-block">
+              <h3>🎯 定位</h3>
+              <p>${data.career.position}</p>
+            </div>
+            <div class="sub-block">
+              <h3>🏢 适合的工作环境</h3>
+              <p>${data.career.environment}</p>
+            </div>
+            <div class="sub-block">
+              <h3>📈 发展路径</h3>
+              <p>${data.career.path}</p>
+            </div>
+            <div class="sub-block">
+              <h3>⚠️ 选择岗位需要注意的问题</h3>
+              <p>${data.career.caution}</p>
+            </div>
+            <div class="sub-block">
+              <h3>🧭 可探索的职业方向</h3>
+              <p>${data.career.explore}</p>
+            </div>
+          </div>
+        `;
+
+        // 爱情与亲密关系
+        html += `
+          <div class="detail-card" id="section-love">
+            <h2><span class="dot"></span>爱情与亲密关系</h2>
+            <div class="sub-block">
+              <h3>💞 相处优势</h3>
+              <p>${data.love.advantage}</p>
+            </div>
+            <div class="sub-block">
+              <h3>💡 需要留意的地方</h3>
+              <p>${data.love.caution}</p>
+            </div>
+          </div>
+        `;
+
+        // 沟通与成长建议
+        html += `
+          <div class="detail-card" id="section-growth">
+            <h2><span class="dot"></span>沟通与成长建议</h2>
+            <div class="sub-block">
+              <h3>🌱 成长方向</h3>
+              <p>${data.growth.direction}</p>
+            </div>
+            <div class="sub-block">
+              <h3>🚧 可能会遇到的问题</h3>
+              <p>${data.growth.problems}</p>
+              <p style="margin-top:6px; color:var(--primary-dark);">解决方法：${data.growth.solutions}</p>
+            </div>
+            <div class="sub-block">
+              <h3>🚀 如何发挥优势</h3>
+              <p>${data.growth.leverage}</p>
+            </div>
+          </div>
+        `;
+
+        // 四维偏好解读
+        html += `
+          <div class="detail-card" id="section-pref">
+            <h2><span class="dot"></span>四维偏好解读</h2>
+            <div class="sub-block">
+              <h3>主导功能</h3>
+              <p>${data.pref.E_I}</p>
+            </div>
+            <div class="sub-block">
+              <h3>辅助功能</h3>
+              <p>${data.pref.S_N}</p>
+            </div>
+            <div class="sub-block">
+              <h3>第三功能</h3>
+              <p>${data.pref.T_F}</p>
+            </div>
+            <div class="sub-block">
+              <h3>劣势功能</h3>
+              <p>${data.pref.J_P}</p>
+            </div>
+          </div>
+        `;
+
+        reportContent.innerHTML = html;
+        showPage(pageReport);
+      }
+
+      // ==================== 生成并展示人格卡 ====================
+      function showPersonalityCardModal() {
+        const type = state.type;
+        const imgSrc = TYPE_CARD_IMAGES[type] || 'k_intp.png'; 
+
+        cardImage.src = imgSrc;
+        cardImage.alt = `${type} 人格卡`;
+
+        cardModal.classList.add('active');
+      }
+
+      // 按钮事件绑定
+      btnFixedGenerate.addEventListener('click', showPersonalityCardModal);
+      
+      btnCloseModal.addEventListener('click', () => {
+        cardModal.classList.remove('active');
+      });
+      
+      // 点击背景关闭
+      cardModal.addEventListener('click', (e) => {
+        if (e.target === cardModal) cardModal.classList.remove('active');
+      });
+
+      // ==================== 重新测试逻辑 ====================
+      btnRetest.addEventListener('click', () => {
+        state.version = null;
+        state.questions = [];
+        state.answers = [];
+        state.currentIndex = 0;
+        state.scores = null;
+        state.type = null;
+
+        btnStart.disabled = true;
+        btnStart.textContent = '请选择一个版本开始';
+        versionCards.forEach(c => c.classList.remove('selected'));
+
+        showPage(pageHome);
+      });
+
+      // ==================== 保存人格卡为图片 ====================
+      function isMobileDevice() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+               (navigator.maxTouchPoints && navigator.maxTouchPoints > 1);
+      }
+
+      btnSaveCard.addEventListener('click', () => {
+        const type = state.type;
+        const imgSrc = TYPE_CARD_IMAGES[type] || 'k_intp.png';
+
+        const link = document.createElement('a');
+        link.download = `MBTI-${type}-人格卡.png`;
+        link.href = imgSrc;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        if (isMobileDevice()) {
+          setTimeout(() => {
+            const tip = document.getElementById('saveTip');
+            if (tip) {
+              tip.textContent = '若未自动保存，请长按上方图片选择“保存图片”';
+              tip.style.color = 'var(--primary-dark)';
+            }
+          }, 600);
+        }
+      });
+
+      (function initSaveUX() {
+        const tip = document.getElementById('saveTip');
+        if (!tip) return;
+
+        if (isMobileDevice()) {
+          tip.textContent = '手机端可长按上方图片保存到相册';
+          btnSaveCard.textContent = '保存人格卡';
+        } else {
+          tip.textContent = '';
+          btnSaveCard.textContent = '下载人格卡';
+        }
+      })();
+
+      // ==================== 测试记录页逻辑 ====================
+      document.getElementById('btnGoRecords').addEventListener('click', () => {
+        renderRecords();
+        showPage(pageRecords);
+      });
+
+      document.getElementById('btnBackHome').addEventListener('click', () => {
+        showPage(pageHome);
+      });
+
+      document.getElementById('btnClearRecords').addEventListener('click', () => {
+        if (confirm('确定要清空所有测试记录吗？')) {
+          clearRecords();
+          renderRecords();
+        }
+      });
+
+      function renderRecords() {
+        const list = document.getElementById('recordsList');
+        const records = getRecords();
+
+        if (records.length === 0) {
+          list.innerHTML = `<div class="empty-state">还没有测试记录，快去测一测吧~</div>`;
+          document.getElementById('btnClearRecords').style.display = 'none';
+          return;
+        }
+
+        document.getElementById('btnClearRecords').style.display = 'block';
+
+        list.innerHTML = records.map(r => `
+          <div class="record-card" onclick="viewRecord('${r.id}')">
+            <div class="record-info">
+              <div class="record-title">${r.questionCount}题 · ${r.version}</div>
+              <div class="record-date">${r.date}</div>
+              <div class="record-result">首位天赋：${r.type} · ${r.name}</div>
+            </div>
+            <div class="record-btn">查看结果 →</div>
+          </div>
+        `).join('');
+      }
+
+      // 全局函数，用于点击历史记录查看当时的报告
+      window.viewRecord = function(id) {
+        const record = getRecords().find(r => r.id === id);
+        if (!record) return;
+        
+        // 恢复状态
+        state.type = record.type;
+        state.scores = record.scores;
+        
+        // 恢复版本（用于可能存在的二次逻辑）
+        if (record.version === '速测版') state.version = 'quick';
+        else if (record.version === '专业版') state.version = 'standard';
+        else state.version = 'deep';
+        
+        showReport();
+      };
+
+    })();
+  </script>
+</body>
+</html>
